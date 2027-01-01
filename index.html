@@ -878,7 +878,7 @@ const Data = (() => {
     { id: 'react', name: 'Trabajo de reacción', desc: 'Círculo de recepción y defensa un 12 % más grande', circle: 0.12 },
     { id: 'coord', name: 'Coordinación', desc: 'Un 15 % más de margen en saque y remate', window: 0.15 },
     { id: 'doble', name: 'Doble sesión', desc: '+3 a todos los atributos', all: 3 },
-    { id: 'ojeo', name: 'Ojeador', desc: '+5 % legendaria y +10 % épica por carta', luck: 1 },
+    { id: 'ojeo', name: 'Ojeador', desc: '+2 % legendaria y +6 % épica por carta', luck: 1 },
   ];
 
   const ROUNDS = [
@@ -892,12 +892,11 @@ const Data = (() => {
     { name: 'Final mundial', team: 'Los Eternos', ovr: 98, venue: 7, color: '#24202e' },
   ];
 
-  // Probabilidad de cada carta del sobre. Cada ojeador suma puntos fijos, así siempre se nota
+  // Probabilidad de cada carta del sobre: de cada 100, 60 comunes, 25 raras, 12 épicas y 3 legendarias.
+  // Cada ojeador suma 2 puntos a legendaria y 6 a épica, que salen de las comunes
   function odds(wins, luck) {
-    const leg = Math.min(0.35, 0.03 + 0.006 * wins + 0.05 * luck);
-    const gold = Math.min(0.55, 0.12 + 0.016 * wins + 0.1 * luck);
-    const silver = Math.min(0.3 + 0.01 * wins, 1 - leg - gold);
-    return [Math.max(0, 1 - leg - gold - silver), silver, gold, leg];
+    const leg = 0.03 + 0.02 * luck, gold = 0.12 + 0.06 * luck;
+    return [Math.max(0, 0.75 - leg - gold), 0.25, gold, leg];
   }
   // «used»: jugadores que ya son tuyos o de un equipo rival en esta run y no pueden salir en tus sobres
   function openPack(wins, luck, rand = Math.random, used = new Set()) {
@@ -2650,13 +2649,24 @@ function createMatch(cfg) {
     return true;
   };
 
+  // Nadie toca el balón: sigue cayendo hasta el suelo
+  function drop(then) {
+    const b = M.ball, dur = 0.42;
+    M.phase = 'flight'; M.aim = null; M.set = null; M.scale = 1;
+    fly({ x: b.x, y: b.y, z: 0.12 }, dur, 0);
+    after(dur, () => { fx('floor'); then(); });
+  }
+
   function doServe(A) {
     const S = teams[M.serving], R = teams[1 - M.serving], p = S.p[S.zones[0]], user = S.i === 0;
-    let q, aim, auto = false;
+    let q, aim;
     if (user) {
       q = timing(A);
-      aim = A && A.aim ? A.aim : { x: U(-2, 2), d: 6 };
-      if (q === 'miss') { q = 'ok'; auto = true; }
+      if (q === 'miss') {
+        M.stats[0].srvN++; M.stats[0].err++; M.stats[0].srvE++; feel(p, false);
+        return drop(() => endPoint(R.i, 'Saque sin golpear'));
+      }
+      aim = A.aim || { x: U(-2, 2), d: 6 };
     } else {
       const r = rand(), pp = 0.03 + 0.08 * L + 0.2 * X;
       q = r < pp ? 'perfect' : r < Math.max(pp + 0.25, 0.42 + 0.35 * L) ? 'good' : r < 0.9 + 0.06 * L ? 'ok' : 'bad';
@@ -2665,7 +2675,7 @@ function createMatch(cfg) {
     const sup = q === 'perfect';
     act(p, sup);
     M.stats[S.i].srvN++;
-    const power = stat(p, 'saq') + (sup ? 10 : 0) + { perfect: 12, good: 4, ok: -5, bad: -14 }[q] + (p.card.trait === 'canon' ? 9 : 0) - (auto ? 8 : 0);
+    const power = stat(p, 'saq') + (sup ? 10 : 0) + { perfect: 12, good: 4, ok: -5, bad: -14 }[q] + (p.card.trait === 'canon' ? 9 : 0);
     const sc = { perfect: 0.15, good: 0.4, ok: 0.85, bad: 1.6 }[q];
     let tx = aim.x + gauss() * sc * 0.7, d = aim.d + gauss() * sc;
     const pErr = sup ? 0 : user ? { good: 0.07, ok: 0.14, bad: 0.45 }[q] : (0.13 - 0.08 * L) * (1 - 0.6 * X);
@@ -2676,7 +2686,7 @@ function createMatch(cfg) {
     if (sup) spark('serve', { sup: true, rival: !user, speed: kmh('serve', power) });
     if (sup) signature(S.i, p, 'serve');
     M.aim = null; M.scale = 1; M.phase = 'flight';
-    if (user && q !== 'perfect') toast(auto ? 'Saque de seguridad' : { good: 'Buen saque', ok: 'Saque flojo', bad: 'Mal golpeado' }[q], '');
+    if (user && q !== 'perfect') toast({ good: 'Buen saque', ok: 'Saque flojo', bad: 'Mal golpeado' }[q], '');
     if (net) {
       fly({ x: (M.ball.x + tx) / 2, y: S.sy * 0.15, z: 1.9 }, 0.6, 0.6);
       after(0.6, () => { fly({ x: M.ball.x, y: S.sy * 0.7, z: 0.12 }, 0.45, 0); M.stats[S.i].err++; M.stats[S.i].srvE++; feel(p, false); endPoint(R.i, 'Saque a la red'); });
@@ -2915,9 +2925,12 @@ function createMatch(cfg) {
   }
   function doSet(S) {
     if (M.set !== S) return;
-    if (DR && DR.want && !S.choice) return endPoint(1, 'Sin colocar');
     const T = teams[S.team], D = teams[1 - S.team];
-    let choice = S.choice || (S.team === 0 ? S.options[0] : aiSet(S));
+    if (S.team === 0 && !S.choice) {
+      if (!DR) { M.stats[0].err++; feel(T.p[S.setter], false); }
+      return drop(() => endPoint(1, 'Sin colocar'));
+    }
+    let choice = S.choice || aiSet(S);
     const slot = attackerFor(T, choice), p = T.p[slot], sp = T.p[S.setter], R = roles(T), g = S.grade;
     const back = choice === 'pipe' || (choice === 'der' && R.bRS === 'OPU');
     const at = choice === 'izq' ? { lx: -3.9, d: 0.6, z: 3.15 }
@@ -2971,9 +2984,9 @@ function createMatch(cfg) {
     const blk = { side, ax, wing: isWing(ax), t0: M.t, lockAt: M.t + lock, locked: false, timing: null, tend: tendency(p.card), time: dur * 0.92 };
     const blockers = formBlock(D, ax, n, blk.time, side);
     M.atk = { team: T.i, slot, blockers, opt: choice, grade: g, back, block: blk, perfectSet, setQ, tier, potent };
-    // El rival salta solo; a los tuyos los haces saltar tú y, si no, saltan casi cuando ya ha golpeado
+    // El rival salta solo; los tuyos, solo si los haces saltar tú
     if (D.i !== 0) after(lock, () => { blk.locked = true; hop(D, blockers); });
-    else after(Math.max(lock, dur - 0.03), () => { if (!blk.locked) { blk.locked = true; toast('No has saltado', 'bad'); hop(D, blockers); } });
+    else after(Math.max(lock, dur - 0.03), () => { if (!blk.locked) { blk.locked = true; toast('No has saltado', 'bad'); } });
     M.set = null; M.phase = 'attack';
     if (T.i === 0 && DR && DR.auto) {
       // Solo se practica la colocación: el remate sale solo
@@ -3085,23 +3098,11 @@ function createMatch(cfg) {
     pose(p, 'spike', 0.32);
     M.phase = 'flight';
     const b = M.ball;
-    if (q === 'miss' && DR) {
-      const to = { x: U(-2, 2), y: D.sy * U(4, 7), z: 0.12 };
-      fx('bump');
-      fly(to, 1.3, apexFor(to, 1.9));
-      after(1.3, () => { fx('floor'); DR.landed(to.x, to.y, 'miss', 0); });
-      return;
-    }
     if (q === 'miss') {
       M.act = null;
-      toast('Sin golpear: balón de gracia', 'bad');
-      feel(p, false);
-      fx('bump');
-      const to = { x: U(-2, 2), y: D.sy * U(4, 7), z: 0.75 };
-      fly(to, 1.3, apexFor(to, 1.9));
-      after(0.3, () => formBase(T));
-      receive(D.i, { kind: 'free', power: 25, x: to.x, y: to.y, dur: 1.3 });
-      return;
+      if (DR) return drop(() => DR.landed(M.ball.x, M.ball.y, 'miss', 0));
+      M.stats[T.i].atkN++; M.stats[T.i].err++; M.stats[T.i].atkE++; feel(p, false);
+      return drop(() => endPoint(D.i, 'Sin rematar'));
     }
     // Sin pase ni colocación perfectos, ni el mejor golpe pasa de ser un buen golpe
     const held = q === 'perfect' && !atk.tier && !aim.tip;
@@ -3167,11 +3168,11 @@ function createMatch(cfg) {
       if (xc < Math.min(...hands) - 0.75 || xc > Math.max(...hands) + 0.75) pb = read > 0 ? pb * 0.45 : 0;
       // El bloqueo rival también adivina de vez en cuando, aunque haya elegido otro lado
       if (user && Math.abs(xc - near) < 1.3) pb = Math.max(pb, (K.rblk + 0.1 * L) * { perfect: 0.75, good: 1, ok: 1.2, bad: 1.35 }[q] * (p.card.trait === 'vuelo' ? 0.75 : 1));
-      // Tu salto manda: clavado sube mucho la opción de tocarla; a destiempo, casi pasa
+      // Tu salto manda: clavado sube mucho la opción de tocarla; a destiempo, casi pasa; sin saltar no hay bloqueo
       const jt = D.i === 0 ? blk.timing || '=' : null;
-      if (jt && pb > 0) pb = jt === '#' ? (read < 0 ? clamp(pb + 0.12, 0, 0.36) : clamp(pb + 0.28, 0.36, 0.92)) : jt === '+' ? clamp(pb + 0.06, 0, 0.85) : pb * { '!': 0.6, '-': 0.3, '=': 0.15 }[jt];
+      if (jt && pb > 0) pb = jt === '#' ? (read < 0 ? clamp(pb + 0.12, 0, 0.36) : clamp(pb + 0.28, 0.36, 0.92)) : jt === '+' ? clamp(pb + 0.06, 0, 0.85) : pb * { '!': 0.6, '-': 0.3, '=': 0 }[jt];
       if (rand() < pb) return blockTouch(T, D, atk, clamp(xc, near - 0.45, near + 0.45), q, read, sup, jt);
-      if (D.i === 0 && read < 0) {
+      if (D.i === 0 && read < 0 && jt !== '=') {
         const k = Math.sign(blk.ax) || 1;
         toast(blk.wing ? (lane === k ? 'Te la tira por la línea' : 'Te la tira en diagonal') : 'Gira al otro lado', 'bad');
       }
@@ -3464,7 +3465,7 @@ function createMatch(cfg) {
       const blockers = formBlock(D, at.x, 2, blk.time, 0);
       M.atk = { team: 1, slot: 'PUN1', blockers, opt: 'izq', grade: '+', back: false, block: blk, perfectSet: false, setQ: '+', tier: 0, potent: false, lane };
       M.phase = 'attack';
-      after(Math.max(lock, dur - 0.03), () => { if (!blk.locked) { blk.locked = true; hop(D, blockers); } });
+      after(Math.max(lock, dur - 0.03), () => { if (!blk.locked) blk.locked = true; });
       M.scale = lock / (PACE.wing * slow());
       after(dur, drillContact);
     };
@@ -8603,10 +8604,10 @@ const UI = (() => {
       <button class="coachcard" data-act="tutorial" data-arg="${back}"><img src="${ProfeArt.pita}" alt=""><span><b>Tutorial con el profe</b><small>Practica en la sala de entrenamiento</small></span></button>
       <ol class="how">
         <li><b>Recepción y defensa</b><span><u>Recepción</u> es el primer toque tras un saque rival; <u>defensa</u>, tras un ataque. En las dos aparece un círculo que se mueve. Tócalo en el centro justo cuando el anillo blanco encaje. Si sale <u>aviso rojo</u> es un ataque extra fuerte o un supersaque rival: el anillo acelera y hay mucho menos margen.</span></li>
-        <li><b>Colocación</b><span>Desliza <u>izquierda</u> (punta), <u>derecha</u> (opuesto) o <u>arriba</u> (pipe). <u>Dos toques</u> para el central. Si decides justo al cerrarse el anillo, la colocación es perfecta.</span></li>
-        <li><b>Saque y remate</b><span>Arrastra hacia la zona del campo rival y suelta cuando el anillo se cierre. Un toque sin arrastrar es finta. Un saque soltado en el momento exacto es un <u>supersaque</u>.</span></li>
+        <li><b>Colocación</b><span>Desliza <u>izquierda</u> (punta), <u>derecha</u> (opuesto) o <u>arriba</u> (pipe). <u>Dos toques</u> para el central. Si decides justo al cerrarse el anillo, la colocación es perfecta. Si no haces ningún gesto, el balón cae y es punto del rival.</span></li>
+        <li><b>Saque y remate</b><span>Arrastra hacia la zona del campo rival y suelta cuando el anillo se cierre. Un toque sin arrastrar es finta. Un saque soltado en el momento exacto es un <u>supersaque</u>. Si no tocas, el balón cae y pierdes el punto.</span></li>
         <li><b>Ataque fuerte y extra fuerte</b><span>Hay que soltar el remate en el momento exacto. Con la recepción (tras saque) o la defensa (tras ataque) perfecta, <u>o</u> con la colocación perfecta, es un <u>ataque fuerte</u>. Con <u>las dos</u> perfectas, <u>extra fuerte</u>. Al colocar, anillo <u>verde</u> es perfecta. El rival cumple la misma regla.</span></li>
-        <li><b>Bloqueo</b><span>Cuando el rival coloca, toca en tu pista la zona que quieres tapar (o su botón) y después <u>desliza hacia arriba para saltar</u>, justo cuando el anillo se cierre sobre el balón. Con el salto clavado las opciones de bloqueo suben mucho; a destiempo, el balón pasa. <u>Línea</u>: el exterior se pega a la varilla. <u>Diagonal</u>: deja hueco en la línea. Cuántos suben es automático. Al atacar, evita la zona que tapan ellos.</span></li>
+        <li><b>Bloqueo</b><span>Cuando el rival coloca, toca en tu pista la zona que quieres tapar (o su botón) y después <u>desliza hacia arriba para saltar</u>, justo cuando el anillo se cierre sobre el balón. Con el salto clavado las opciones de bloqueo suben mucho; a destiempo, el balón pasa; si no saltas, no hay bloqueo. <u>Línea</u>: el exterior se pega a la varilla. <u>Diagonal</u>: deja hueco en la línea. Cuántos suben es automático. Al atacar, evita la zona que tapan ellos.</span></li>
         <li><b>Si te bloquean</b><span>La bola cae en tu campo y aparece un círculo naranja: tienes <u>un solo toque</u> para salvarla cuando el anillo encaje.</span></li>
         <li><b>Mentalidad</b><span>Cada jugador que suma <u>3 acciones buenas</u> (perfectas o puntos suyos) gana <u>+1</u> en todas sus estadísticas y un aura dorada. <u>Fallar un balón</u> (saque o remate a la red o fuera, no levantar una recepción o una defensa, quedarse sin golpear) la baja siempre: quien tenía el +1 lo pierde y quien estaba normal se queda en <u>−1</u>, con aura morada. Se apaga <u>dos puntos después</u> de ganarlo.</span></li>
       </ol>
