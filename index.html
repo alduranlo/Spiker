@@ -175,12 +175,17 @@ h3 { font-size: 14px; color: var(--gold); text-align: center; margin: 16px 0 8px
 .minds li.minus { border-left-color: #8456ff; } .minds li.plus b { color: var(--gold); } .minds li.minus b { color: #b9a4ff; }
 .title, .center { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
 .title { justify-content: space-between; position: relative; }
+/* La pista de la portada va detrás de todo y el material ocupa el hueco entre la red y el botón */
+.title .court { position: absolute; left: 0; top: 0; z-index: 0; max-width: none; pointer-events: none; }
+.title .stage { flex: none; height: 150px; }
+.title .actions { position: relative; z-index: 1; }
+#screen.home { overflow-x: hidden; }
 .title .tune { position: absolute; top: 0; right: 0; z-index: 2; width: 36px; height: 36px; padding: 0; background: rgba(27, 16, 44, .6); border: 1px solid var(--edge); border-radius: 999px; color: var(--gold); font-size: 18px; line-height: 1; }
 .title .tune.off { color: var(--muted); }
 .title .tune.off::after { content: ""; position: absolute; left: 7px; right: 7px; top: 50%; height: 2px; background: var(--muted); transform: rotate(-45deg); }
 #screen.home { background: radial-gradient(85% 44% at 50% 30%, rgba(108, 60, 156, .4), rgba(56, 28, 92, .18) 50%, transparent 100%), #07040e; }
 .mark { margin: 0 -16px; align-self: stretch; } .mark canvas { display: block; margin: 0 auto; }
-.title .logo { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
+.title .logo { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; position: relative; z-index: 1; pointer-events: none; }
 .actions { display: flex; flex-direction: column; gap: 9px; margin: 14px auto 6px; width: min(100%, 300px); }
 .actions.sticky { position: sticky; bottom: 0; }
 .actions.sticky.play { bottom: -18px; width: 100%; margin: 6px 0 -18px; padding: 16px 0 14px; align-items: center; background: linear-gradient(transparent, rgba(13, 8, 23, .98) 30%); z-index: 3; }
@@ -396,6 +401,19 @@ button.pick { background: none; border: 0; padding: 0; min-width: 0; display: fl
 .start .sb::before { content: ""; position: absolute; left: 9px; right: 9px; bottom: -4px; height: 7px; border-radius: 50%; background: rgba(90, 45, 5, .5); animation: ground 1.2s ease-in-out infinite; }
 .start .sb::after { content: ""; position: absolute; z-index: 2; top: -3px; right: -5px; width: 16px; height: 16px; background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: twinkle 2.4s ease-in-out infinite; }
 @keyframes roll { to { background-position-x: -3120px; } }
+/* En la portada la columna de botones va de antena a antena de la red (el ancho lo pone src/home.js) */
+.title .actions { max-width: 100%; }
+.title .actions button.start { min-height: 74px; margin-bottom: 4px; font-size: 24px; }
+.title .start small { font-size: 13px; }
+.title .pair button { white-space: nowrap; }
+/* Móviles muy bajos: botones más recogidos para que se vea el material de la pista */
+@media (max-height: 600px) {
+  .title .actions { gap: 6px; margin-top: 4px; margin-bottom: 0; }
+  .title .actions button.start { min-height: 64px; padding-block: 6px; font-size: 22px; }
+  .title .actions button:not(.start) { min-height: 32px; padding-block: 3px; }
+  .title .actions .starstrip { min-height: 34px; }
+  .title .actions .starstrip canvas { width: 26px; height: 26px; }
+}
 @keyframes hop { 50% { translate: 0 -5px; } }
 @keyframes ground { 50% { scale: .7; opacity: .55; } }
 @keyframes breathe { 50% { scale: 1.035; } }
@@ -625,7 +643,7 @@ button.pick { background: none; border: 0; padding: 0; min-width: 0; display: fl
 .pager button { width: 56px; padding: 4px 0; font-size: 22px; line-height: 1; background: var(--panel-2); border: 1px solid var(--edge); border-radius: 6px; color: var(--cream); } .pager button:disabled { opacity: .3; cursor: default; }
 @media (max-height: 640px) { .locker { gap: 5px; } .locker .vitrina { width: min(100%, 250px); } .cats button span { display: none; } .shelf { gap: 4px; } .shelf .tile { aspect-ratio: 1.4; } .pager button { padding: 2px 0; } }
 @media (prefers-reduced-motion: reduce) { .tile, .tile.hidden b { animation: none !important; } }
-.title .pair button { min-width: 0; white-space: nowrap; padding-inline: 4px; font-size: clamp(12px, 3.6vw, 14.5px); } .title .pair .pix { margin-right: 4px; color: var(--gold); }
+.title .pair button { min-width: 0; white-space: nowrap; padding-inline: 2px; font-size: clamp(11.5px, 3.2vw, 13.5px); } .title .pair .pix { margin-right: 4px; color: var(--gold); }
 .actions button.notice { display: flex; justify-content: space-between; margin: 0; background: rgba(255, 209, 102, .14); border: 1px dashed var(--gold); animation: breathe 1.9s ease-in-out infinite; }
 /* Memory Card */
 #backup { position: absolute; inset: 0; z-index: 9; overflow-y: auto; touch-action: pan-y; box-sizing: border-box; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: rgba(13, 8, 23, .98); }
@@ -7879,6 +7897,405 @@ const Tutorial = (() => {
   return { start, stop, step, ghost, hint, get on() { return on; }, get talking() { return !!talk; }, get lesson() { return lesson; }, get score() { return score; }, get want() { return D && D.want; }, get lane() { return lane; }, get bottles() { return bottles; } };
 })();
 
+// Generado por tools/gear_art.py: no editar a mano
+const GEAR = {"shoe":{"w":47,"h":31,"p":["1a0e22",[1,0],[1,1],[2,0],[2,1],"403c5e","ffffff","625e86","e9e7f4",["t",6,6],[1,3],["t",5,7],["t",6,7],["t",5,8],["t",6,8],["t",4,9],["t",5,9],["t",6,9],["t",3,10],["t",4,10],["t",5,10],["t",6,10],["t",7,10],["t",3,11],["t",4,11],["t",5,11],["t",6,11],["t",7,11],["t",3,12],["t",4,12],["t",5,12],["t",6,12],["t",7,12],["t",3,13],["t",4,13],["t",5,13],["t",6,13],["t",7,13],["t",8,13],["t",19,11],["t",22,11],["t",23,11],["t",3,14],["t",4,14],["t",5,14],["t",6,14],["t",7,14],["t",8,14],["t",18,12],["t",21,12],["t",22,12],["t",3,15],["t",4,15],["t",5,15],["t",6,15],["t",7,15],["t",8,15],["t",16,13],["t",17,13],["t",18,13],["t",19,13],["t",20,13],["t",21,13],[2,2],[1,2],["t",3,16],["t",4,16],["t",5,16],["t",6,16],["t",7,16],["t",8,16],["t",9,16],["t",14,14],["t",15,14],["t",16,14],["t",17,14],["t",18,14],["t",19,14],["t",20,14],["t",21,14],["t",3,17],["t",4,17],["t",5,17],["t",6,17],["t",7,17],["t",8,17],["t",9,17],["t",12,15],["t",13,15],["t",14,15],["t",15,15],["t",16,15],["t",17,15],["t",18,15],["t",19,15],["t",20,15],["t",3,18],["t",4,18],["t",5,18],["t",6,18],["t",7,18],["t",8,18],["t",9,18],["t",11,16],["t",12,16],["t",13,16],["t",14,16],["t",15,16],["t",16,16],["t",17,16],["t",18,16],["t",19,16],["t",4,19],["t",5,19],["t",6,19],["t",7,19],["t",8,19],["t",9,19],["t",11,19],["t",10,17],["t",11,17],["t",12,17],["t",13,17],["t",14,17],["t",15,17],["t",16,17],["t",17,17],["t",4,20],["t",5,20],["t",6,20],["t",7,20],["t",8,20],["t",9,20],["t",10,20],["t",10,18],["t",11,18],["t",12,18],["t",13,18],["t",14,18],["t",15,18],["t",16,18],["t",5,21],["t",6,21],["t",7,21],["t",8,21],["t",9,21],["t",10,21],["t",10,19],["t",12,19],["t",13,19],["t",14,19],["t",11,20],["t",12,20],[3,0],[3,1],"bdb8d6","d8913f","f6c27a","a8662a","6b3d1c"],"r":[19,0,5,1,41,0,1,1,5,2,1,1,28,0,1,1,7,0,1,1,2,0,1,1,2,3,1,4,1,5,2,3,1,1,26,0,2,1,1,6,2,1,4,0,1,1,1,7,3,1,2,3,2,5,2,3,3,1,23,0,1,1,3,2,2,8,1,1,2,0,1,1,1,7,1,1,2,7,3,3,2,5,2,3,3,9,1,1,22,0,1,1,1,2,1,10,2,3,1,6,1,8,1,1,2,0,1,1,1,7,1,1,1,3,1,7,3,3,1,7,2,9,1,11,1,1,1,9,1,1,21,0,1,1,1,2,1,12,1,13,3,3,1,6,1,8,4,1,1,7,3,3,2,7,1,3,1,11,1,6,1,3,2,9,1,1,21,0,1,1,1,2,1,14,1,15,1,5,3,3,1,8,5,6,1,7,1,3,1,7,1,3,2,11,1,3,2,9,1,6,1,1,22,0,1,1,1,16,1,17,1,18,1,5,3,3,1,6,2,8,5,6,2,11,1,3,2,7,2,11,1,3,1,7,1,1,20,0,1,1,1,19,1,20,1,21,1,22,1,23,1,5,3,3,2,6,3,8,4,3,1,7,2,11,1,3,2,7,1,11,1,6,2,1,18,0,1,1,1,24,1,25,1,26,1,27,1,28,1,5,7,3,1,6,4,3,1,6,2,3,1,7,2,11,2,1,1,7,1,6,3,1,15,0,1,1,1,29,1,30,1,31,1,32,1,33,1,5,14,3,1,6,1,11,2,1,2,7,1,11,2,1,2,7,1,1,14,0,1,1,1,34,1,35,1,36,1,37,1,38,1,39,1,5,14,3,1,1,1,40,1,7,1,11,1,41,1,42,2,7,1,11,1,6,1,1,14,0,1,1,1,43,1,44,1,45,1,46,1,47,1,48,1,5,12,3,2,1,1,49,1,6,1,11,1,50,1,51,1,7,2,11,1,5,5,1,11,0,1,1,1,52,1,53,1,54,1,55,1,56,1,57,1,5,10,3,2,1,1,58,1,59,1,60,1,61,1,62,1,63,1,6,1,11,1,64,1,5,1,65,2,3,1,65,2,3,2,1,9,0,1,1,1,66,1,67,1,68,1,69,1,70,1,71,1,72,1,5,7,3,2,1,1,73,1,74,1,75,1,76,1,77,1,78,1,79,1,80,2,5,1,64,1,5,8,3,3,1,6,0,1,1,1,81,1,82,1,83,1,84,1,85,1,86,1,87,1,5,6,3,1,1,1,88,1,89,1,90,1,91,1,92,1,93,1,94,1,95,1,96,2,5,1,64,1,5,2,3,1,65,5,3,2,11,2,3,1,1,5,0,1,1,1,97,1,98,1,99,1,100,1,101,1,102,1,103,1,5,4,3,2,1,1,104,1,105,1,106,1,107,1,108,1,109,1,110,1,111,1,112,2,5,1,64,1,5,2,3,1,65,2,3,1,65,1,3,1,11,2,2,1,65,2,11,1,1,6,0,1,1,1,113,1,114,1,115,1,116,1,117,1,118,1,5,1,119,2,3,1,1,1,87,1,120,1,121,1,122,1,123,1,124,1,125,1,126,1,127,4,5,1,64,6,3,1,65,1,11,3,65,2,2,2,65,1,1,4,0,2,1,1,128,1,129,1,130,1,131,1,132,1,133,1,134,1,5,2,1,1,102,1,103,1,135,1,136,1,137,1,138,1,139,1,140,1,141,3,5,2,64,1,5,1,3,1,65,2,3,1,65,1,3,1,65,1,11,5,65,1,2,1,65,1,1,3,0,1,1,3,8,1,142,1,143,1,144,1,145,1,146,1,147,1,1,1,115,1,116,1,117,1,118,1,148,1,119,1,149,1,150,1,151,3,5,2,64,2,5,1,3,1,65,2,3,1,65,1,3,1,65,1,11,7,65,1,2,1,65,1,1,2,0,1,1,3,7,6,8,1,5,1,130,1,131,1,132,1,133,1,134,1,152,1,153,3,5,2,64,2,5,9,65,1,11,6,65,4,8,1,1,1,0,1,1,9,7,4,8,1,146,1,147,4,5,1,64,2,5,10,65,8,8,4,7,1,1,1,0,1,1,3,7,4,154,2,155,4,7,19,8,13,7,2,1,9,7,2,155,26,7,6,156,1,157,1,1,2,0,2,1,9,156,2,155,24,156,3,157,3,158,1,157,1,1,1,0,1,1,35,157,5,158,4,157,1,1,1,0,1,1,1,157,34,158,8,157,1,1,2,0,1,1,37,157,4,159,1,157,1,1,4,0,3,1,2,159,1,160,3,159,1,160,2,159,1,160,3,159,1,160,3,159,1,160,3,159,1,160,3,159,1,160,2,159,1,160,5,159,5,1,8,0,34,1,9,0]},"knee":{"w":22,"h":31,"p":["1a0e22",[4,0],[4,2],[4,3],[4,1],[5,1],[5,2],[5,0],[5,3],["t",3,4],["t",4,4],["t",5,4],["t",6,4],["t",7,4],["t",8,4],["t",9,4],["t",10,4],["t",11,4],["t",12,4],["t",13,4],["t",14,4],["t",15,4],["t",3,5],["t",4,5],["t",5,5],["t",6,5],["t",7,5],["t",8,5],["t",9,5],["t",10,5],["t",11,5],["t",12,5],["t",13,5],["t",14,5],["t",15,5],["t",3,6],["t",4,6],["t",5,6],["t",6,6],["t",7,6],["t",8,6],["t",9,6],["t",10,6],["t",11,6],["t",12,6],["t",13,6],["t",14,6],["t",15,6]],"r":[6,0,9,1,9,0,4,1,9,2,4,1,4,0,1,1,4,2,9,1,2,2,2,3,1,1,3,0,1,1,2,2,13,1,2,3,1,1,3,0,1,1,4,2,9,1,1,2,1,1,1,4,2,3,1,1,1,0,1,1,1,3,2,2,1,3,10,2,1,4,1,3,1,4,2,3,1,1,1,0,1,1,1,3,2,2,1,3,1,2,1,3,1,5,1,4,1,5,1,4,2,5,1,4,1,5,1,4,1,3,1,4,2,3,1,4,2,1,1,3,2,2,1,3,1,2,1,3,1,5,1,4,1,5,1,4,2,5,1,4,1,5,1,4,1,3,1,4,2,3,1,4,2,1,5,2,10,4,5,3,2,1,4,2,1,4,7,6,1,7,1,6,1,4,5,3,2,1,4,2,1,4,1,6,5,8,1,6,2,7,1,6,1,4,4,3,2,1,3,2,1,4,2,9,6,6,2,7,1,9,1,4,3,3,1,1,1,0,1,1,3,2,1,4,2,6,8,9,1,7,1,4,3,3,1,1,1,0,1,1,3,2,1,4,1,8,7,6,3,7,1,4,3,3,1,1,1,0,1,1,3,2,1,4,2,9,6,6,2,7,1,9,1,4,3,3,1,1,1,0,1,1,3,2,1,4,1,8,1,6,8,9,1,7,1,4,3,3,1,1,2,0,1,1,2,2,1,4,1,8,7,6,3,7,1,4,2,3,1,1,3,0,1,1,2,2,1,4,2,9,6,6,2,7,1,9,1,4,2,3,1,1,3,0,1,1,2,2,1,4,2,6,8,9,1,7,1,4,2,3,1,1,3,0,1,1,3,2,1,4,5,6,4,7,1,4,3,3,1,1,4,0,1,1,2,2,1,4,1,6,8,7,1,4,2,3,1,1,5,0,1,1,3,2,2,4,6,7,1,4,1,5,2,3,1,1,5,0,1,1,3,2,2,5,6,4,2,5,2,3,1,1,5,0,1,1,3,2,10,5,2,3,1,1,6,0,1,1,1,10,1,11,1,12,1,13,1,14,1,15,1,16,1,17,1,18,1,19,1,20,1,21,1,22,1,1,7,0,1,1,1,23,1,24,1,25,1,26,1,27,1,28,1,29,1,30,1,31,1,32,1,33,1,34,1,35,1,1,7,0,1,1,1,36,1,37,1,38,1,39,1,40,1,41,1,42,1,43,1,44,1,45,1,46,1,47,1,48,1,1,7,0,1,1,1,3,1,2,1,3,1,5,1,4,1,5,1,4,2,5,1,4,1,5,1,4,1,3,1,1,8,0,2,1,1,3,1,5,1,4,1,5,1,4,2,5,1,4,1,3,2,1,11,0,1,1,1,2,6,5,1,1,14,0,7,1,8,0]},"bottle1":{"w":15,"h":40,"p":["1a0e22","ffffff","e9e7f4","bdb8d6",[6,0],[6,1],[6,2],[6,3],[8,1],[8,2],["t",2,1],["t",3,1],["t",4,1],["t",5,1],["t",6,1],["t",7,1],["t",8,1],["t",9,1],["t",10,1],["t",11,1],["t",12,1],["t",13,1],["t",14,1],["t",2,2],["t",3,2],["t",4,2],["t",5,2],["t",6,2],["t",7,2],["t",8,2],["t",9,2],["t",10,2],["t",11,2],["t",12,2],["t",13,2],["t",14,2],["t",2,3],["t",3,3],["t",4,3],["t",5,3],["t",6,3],["t",7,3],["t",8,3],["t",9,3],["t",10,3],["t",11,3],["t",12,3],["t",13,3],["t",14,3],["t",2,4],["t",3,4],["t",4,4],["t",5,4],["t",6,4],["t",7,4],["t",8,4],["t",9,4],["t",10,4],["t",11,4],["t",12,4],["t",13,4],["t",14,4]],"r":[6,0,3,1,11,0,1,1,1,2,1,3,1,4,1,1,10,0,1,1,1,2,1,3,1,4,1,1,10,0,1,1,1,2,1,3,1,4,1,1,9,0,1,1,5,4,1,1,7,0,1,1,7,5,1,1,6,0,1,1,1,6,1,7,1,6,1,7,2,6,1,7,1,1,6,0,1,1,1,6,1,7,1,6,1,7,2,6,1,7,1,1,6,0,1,1,1,6,1,7,1,6,1,7,2,6,1,7,1,1,6,0,1,1,7,8,1,1,6,0,1,1,6,9,1,10,1,1,4,0,2,1,7,9,2,10,2,1,1,0,1,1,9,9,4,10,2,1,2,9,1,2,6,9,4,10,2,1,1,9,1,2,6,9,1,5,4,10,2,1,1,9,1,2,7,9,4,10,2,1,1,5,1,2,3,9,3,5,1,9,2,10,2,5,2,1,1,6,1,2,3,5,3,6,3,5,2,7,2,1,1,6,1,2,8,6,3,7,2,1,1,6,1,2,5,6,1,2,2,6,3,7,2,1,1,6,1,2,5,6,1,5,2,6,3,7,2,1,1,6,1,2,8,6,3,7,2,1,1,6,1,2,8,6,3,7,1,1,1,0,1,1,1,6,1,2,7,6,2,7,1,1,2,0,1,1,1,6,1,2,6,6,1,5,2,7,1,1,2,0,1,1,2,6,1,5,1,6,1,2,3,6,3,7,1,1,2,0,1,1,2,6,1,5,1,6,1,5,3,6,3,7,1,1,2,0,1,1,2,6,1,5,5,6,3,7,1,1,2,0,1,1,9,6,2,7,1,1,1,0,1,1,10,6,3,7,17,1,1,11,1,12,1,13,1,14,1,15,1,16,1,17,1,18,1,19,1,20,1,21,1,22,1,23,2,1,1,24,1,25,1,26,1,27,1,28,1,29,1,30,1,31,1,32,1,33,1,34,1,35,1,36,2,1,1,37,1,38,1,39,1,40,1,41,1,42,1,43,1,44,1,45,1,46,1,47,1,48,1,49,2,1,1,50,1,51,1,52,1,53,1,54,1,55,1,56,1,57,1,58,1,59,1,60,1,61,1,62,17,1,13,8,1,1,1,0,1,1,11,8,1,1,2,0,1,1,7,6,4,7,1,1,3,0,11,1,2,0]},"bottle2":{"w":15,"h":40,"p":["1a0e22","ffffff","e9e7f4","bdb8d6","a9a4c8","403c5e","33304c","221f36",[9,1],[9,2],[7,0],[7,1],[7,2],["t",2,1],["t",3,1],["t",4,1],["t",5,1],["t",6,1],["t",7,1],["t",8,1],["t",9,1],["t",10,1],["t",11,1],["t",12,1],["t",13,1],["t",14,1],["t",2,2],["t",3,2],["t",4,2],["t",5,2],["t",6,2],["t",7,2],["t",8,2],["t",9,2],["t",10,2],["t",11,2],["t",12,2],["t",13,2],["t",14,2],["t",2,3],["t",3,3],["t",4,3],["t",5,3],["t",6,3],["t",7,3],["t",8,3],["t",9,3],["t",10,3],["t",11,3],["t",12,3],["t",13,3],["t",14,3],["t",2,4],["t",3,4],["t",4,4],["t",5,4],["t",6,4],["t",7,4],["t",8,4],["t",9,4],["t",10,4],["t",11,4],["t",12,4],["t",13,4],["t",14,4],[7,3]],"r":[6,0,3,1,11,0,1,1,1,2,1,3,1,4,1,1,10,0,1,1,1,2,1,3,1,4,1,1,10,0,1,1,1,2,1,3,1,4,1,1,9,0,1,1,5,4,1,1,7,0,1,1,7,5,1,1,6,0,1,1,1,6,1,7,1,6,1,7,2,6,1,7,1,1,6,0,1,1,1,6,1,7,1,6,1,7,2,6,1,7,1,1,6,0,1,1,1,6,1,7,1,6,1,7,2,6,1,7,1,1,6,0,1,1,7,8,1,1,6,0,1,1,6,9,1,10,1,1,4,0,2,1,7,9,2,10,2,1,1,0,1,1,9,9,4,10,2,1,2,9,1,2,6,9,4,10,2,1,1,9,1,2,6,9,1,11,4,10,2,1,1,9,1,2,7,9,4,10,2,1,1,9,1,2,7,9,4,10,2,1,1,9,1,2,7,9,4,10,2,1,1,9,1,2,7,9,4,10,2,1,1,9,1,2,5,9,1,2,1,9,4,10,2,1,1,9,1,2,5,9,1,11,1,9,4,10,2,1,1,11,1,2,11,11,2,1,1,12,1,2,8,12,3,13,1,1,1,0,1,1,1,12,1,2,7,12,2,13,1,1,2,0,1,1,1,12,1,2,6,12,1,11,2,13,1,1,2,0,1,1,2,12,1,11,1,12,1,2,3,12,3,13,1,1,2,0,1,1,2,12,1,11,1,12,1,11,3,12,3,13,1,1,2,0,1,1,2,12,1,11,5,12,3,13,1,1,2,0,1,1,9,12,2,13,1,1,1,0,1,1,10,12,3,13,17,1,1,14,1,15,1,16,1,17,1,18,1,19,1,20,1,21,1,22,1,23,1,24,1,25,1,26,2,1,1,27,1,28,1,29,1,30,1,31,1,32,1,33,1,34,1,35,1,36,1,37,1,38,1,39,2,1,1,40,1,41,1,42,1,43,1,44,1,45,1,46,1,47,1,48,1,49,1,50,1,51,1,52,2,1,1,53,1,54,1,55,1,56,1,57,1,58,1,59,1,60,1,61,1,62,1,63,1,64,1,65,17,1,13,66,1,1,1,0,1,1,11,66,1,1,2,0,1,1,7,12,4,13,1,1,3,0,11,1,2,0]},"bag":{"w":90,"h":51,"p":["1a0e22",[2,3],[10,0],[10,2],[2,1],[2,0],"c8c4dc",[10,3],[10,1],[2,2],[1,1]],"r":[34,0,17,1,72,0,1,1,17,2,1,1,70,0,1,1,19,2,1,1,67,0,2,1,21,2,2,1,64,0,1,1,6,2,13,1,6,2,1,1,62,0,1,1,5,2,17,1,5,2,1,1,61,0,1,1,4,2,1,1,15,3,1,1,1,0,1,1,4,2,1,1,61,0,1,1,3,2,2,1,15,4,2,1,1,0,1,1,3,2,1,1,61,0,1,1,3,2,2,5,15,4,2,5,2,1,3,2,1,1,60,0,1,1,3,3,3,5,15,4,3,5,2,1,3,3,1,1,47,0,13,1,1,3,4,5,1,6,15,4,5,5,3,3,17,1,29,0,2,1,14,3,3,5,1,6,1,5,15,3,5,5,20,3,2,1,25,0,2,1,16,3,2,5,1,6,19,3,3,5,22,3,2,1,21,0,2,1,17,3,2,5,1,6,21,3,3,5,23,3,3,1,16,0,2,1,19,3,2,5,1,6,22,3,2,5,25,3,1,4,2,1,13,0,1,1,14,3,1,7,2,3,1,7,2,8,2,5,1,6,1,7,2,8,1,7,2,8,1,7,2,8,1,7,2,8,1,7,2,8,1,7,2,8,1,7,2,8,1,7,1,8,3,5,1,8,1,7,2,8,1,7,1,8,1,3,1,7,2,3,1,7,10,3,6,4,1,1,11,0,1,1,13,3,6,8,2,3,2,5,1,6,24,3,2,5,6,3,3,8,1,6,4,8,6,3,8,4,1,1,10,0,1,1,20,3,2,5,1,6,25,3,3,5,9,3,1,6,7,3,10,4,1,1,9,0,1,1,21,3,2,5,1,6,25,3,3,5,9,3,1,6,5,3,1,9,1,3,11,4,1,1,7,0,1,1,9,3,13,9,2,5,1,6,25,9,3,5,10,9,1,6,4,9,1,3,12,4,1,1,7,0,1,1,4,3,18,9,2,5,1,6,25,9,3,5,10,9,1,6,3,9,1,3,14,4,1,1,5,0,1,1,23,9,2,5,1,6,25,9,3,5,10,9,1,5,3,9,1,3,15,4,1,1,4,0,1,1,22,9,2,5,1,6,27,9,3,5,13,9,1,3,15,4,1,1,4,0,1,1,22,9,2,5,1,6,27,9,3,5,12,9,1,3,17,4,1,1,3,0,1,1,22,9,2,5,1,6,24,9,3,6,3,5,12,6,1,3,7,4,5,8,5,4,1,1,3,0,1,1,15,9,7,6,2,5,25,6,18,5,1,3,5,4,2,8,5,1,2,8,3,4,1,1,2,0,1,1,16,6,9,5,1,6,42,5,5,4,1,8,1,4,7,1,1,4,1,8,2,4,1,1,2,0,1,1,25,5,1,6,42,5,4,4,1,8,1,4,9,1,1,4,1,8,1,4,1,1,2,0,1,1,25,5,1,6,42,5,4,4,1,8,11,1,1,8,1,4,1,1,2,0,1,1,25,5,1,6,42,5,3,4,1,8,13,1,1,8,1,1,2,0,1,1,25,5,1,6,24,5,3,10,3,5,12,10,3,4,1,8,13,1,1,8,1,1,2,0,1,1,16,5,7,10,1,5,1,6,1,5,24,10,4,9,3,5,10,9,1,3,3,4,1,8,13,1,1,8,1,4,1,1,1,0,1,1,16,10,6,9,2,5,1,6,29,9,3,5,10,9,1,11,3,4,1,8,13,1,1,8,1,4,1,1,1,0,1,1,22,9,2,5,1,6,8,9,21,11,3,5,11,11,3,4,1,8,13,1,1,8,1,4,2,1,23,11,4,10,28,11,4,10,10,11,4,4,1,8,11,1,1,8,2,4,2,1,23,11,1,10,1,6,2,10,8,11,20,9,1,10,1,6,2,10,9,9,1,3,4,4,1,8,1,4,9,1,1,4,1,8,2,4,2,1,1,11,22,9,4,10,28,9,4,10,10,9,1,3,4,4,1,8,1,4,7,1,1,4,1,8,3,4,2,1,23,9,4,10,9,9,19,3,4,10,10,9,1,3,5,4,2,8,5,1,2,8,4,4,2,1,18,9,5,3,4,10,9,3,19,9,4,10,10,9,1,3,7,4,5,8,5,4,1,1,2,0,1,1,35,9,16,1,4,9,14,4,1,3,16,4,1,1,2,0,1,1,16,4,4,9,15,1,13,9,1,5,7,9,13,4,1,3,15,4,1,1,4,0,1,1,15,4,32,9,1,5,7,9,13,4,1,3,15,4,1,1,4,0,1,1,14,4,33,9,1,5,7,9,14,4,1,3,13,4,1,1,6,0,1,1,13,4,33,9,1,5,6,9,16,4,1,3,12,4,1,1,6,0,1,1,14,4,39,9,16,4,1,3,11,4,1,1,8,0,1,1,13,4,39,9,17,4,2,3,9,4,1,1,8,0,1,1,14,8,19,9,38,8,1,3,7,4,1,1,10,0,3,1,69,8,3,3,1,4,3,1,14,0,2,1,69,8,2,1,19,0,3,1,63,8,3,1,24,0,63,1,14,0],"patch":[80,31]}};
+
+// ===== La pista en tres dimensiones, con medidas de verdad (en metros) =====
+// La usan la intro y la portada: es la misma pista vista por una cámara que se mueve, así que coincide todo
+const Arena = (() => {
+  const TAPE = 2.43, LOW = 1.43;            // cinta y borde de abajo de la red (la red mide 1 m de alto)
+  const HALF = 4.5, END = 9, ATTACK = 3;    // pista de 18 × 9 con las líneas de ataque a 3 m
+  const NET = 4.75, POST = 5.25;            // la red mide 9,5 m y los postes van 75 cm fuera de las bandas
+  const POSTTOP = 2.55, ANTENNA = TAPE + 0.8, BOARDS = 13, LINEW = 0.06;
+  const SPRITE = 0.0072;                    // metros por píxel de dibujo del material (bolsa 65 cm, zapatilla 34)
+  const HOME = { d: 10.2, h: 0.89 };        // portada: 1,2 m detrás de la línea de fondo, la cámara casi a ras (ver «centred»)
+  const SERVE = { d: 11.6, h: 2.3 };        // saque: 2,6 m detrás de la línea de fondo, de pie
+  const GEARZ = HOME.d / 5;                 // la bolsa, a 2 m de la cámara de la portada
+  const COURT = [162, 85, 45], FREE = [37, 48, 108], WHITE = [236, 232, 250], LINE = [26, 14, 34];
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+
+  // ----- La cámara -----
+  // «d»: metros hasta la red; «h»: altura; «f»: focal en píxeles; «hy»: altura del horizonte en pantalla
+  const camera = (at, f, cx, tape) => ({ d: at.d, h: at.h, f, cx, hy: tape - ((at.h - TAPE) * f) / at.d });
+  const tapeOf = (v) => v.hy + ((v.h - TAPE) * v.f) / v.d;
+  const project = (v, x, height, depth) => { const s = v.f / (v.d + depth); return [v.cx + x * s, v.hy + (v.h - height) * s, s]; };
+  const scaleFor = (width) => clamp(width / 260, 1.15, 1.9);
+  const homeView = (cx, tape, ppm) => camera(HOME, ppm * HOME.d, cx, tape);
+  // El saque usa el mismo objetivo que la portada; la cinta queda al 47 % del alto
+  const serveView = (W, H) => camera(SERVE, 23 * scaleFor(W) * HOME.d, W / 2, Math.round(H * 0.47));
+  function mix(a, b, u) {
+    const at = { d: lerp(a.d, b.d, u), h: lerp(a.h, b.h, u) };
+    return camera(at, lerp(a.f, b.f, u), lerp(a.cx, b.cx, u), lerp(tapeOf(a), tapeOf(b), u));
+  }
+
+  // ----- El suelo y la valla del fondo, punto a punto, en un lienzo de «q» píxeles de pantalla por punto -----
+  const GRAIN = Float32Array.from({ length: 4096 }, (_, i) => ((Math.sin(i * 127.1) * 43758.5453) % 1) * 0.022);
+  const cover = (u, c, w, foot) => Math.max(0, Math.min(u + foot / 2, c + w / 2) - Math.max(u - foot / 2, c - w / 2)) / foot;
+  function floor(W, H, v, q) {
+    const w = Math.ceil(W / q), h = Math.ceil(H / q), cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d', { willReadFrequently: true }), img = g.createImageData(w, h), px = img.data;
+    const wall = v.hy + (v.h * v.f) / (v.d + BOARDS), pool = GEARZ - HOME.d;
+    for (let j = Math.max(0, Math.floor(wall / q)); j < h; j++) {
+      const sy = (j + 0.5) * q;
+      if (sy <= v.hy + 1) continue;
+      const z = (v.h * v.f) / (sy - v.hy), depth = z - v.d, fx = (q * z) / v.f, fz = (q * z * z) / (v.h * v.f);
+      const dim = clamp((sy / H - 0.54) / 0.46), alpha = 255 * clamp((H - sy) / 70);
+      let across = 0;
+      for (const c of [-END, -ATTACK, 0, ATTACK, END]) across = Math.max(across, cover(depth, c, Math.max(c ? LINEW : LINEW * 1.5, fz * (c ? 0.8 : 1.3)), fz));
+      for (let i = 0; i < w; i++) {
+        const x = (((i + 0.5) * q - v.cx) * z) / v.f, ax = Math.abs(x), inside = ax < HALF && Math.abs(depth) < END;
+        let line = Math.abs(depth) < END + 0.05 ? cover(ax, HALF, Math.max(LINEW, fx * 0.9), fx) : 0;
+        if (ax < HALF + LINEW / 2) line = Math.max(line, across);
+        const lamp = Math.max(0, 1 - (x / 7.5) ** 2 - ((depth + 2.5) / 11) ** 2);
+        const spot = Math.max(0, 1 - (x / 1.4) ** 2 - ((depth - pool) / 1.5) ** 2);
+        let k = (0.5 + 0.62 * lamp + 0.16 * spot) * (1 - 0.66 * dim) + GRAIN[(j * 67 + i) & 4095];
+        if (inside && fx < 0.07 && (((x % 0.16) + 0.16) % 0.16) < Math.max(fx, 0.01)) k *= 0.93;      // las tablas
+        const base = inside ? COURT : FREE, lit = (0.7 + 0.32 * lamp) * (1 - 0.38 * dim), t = Math.min(1, line), at = (j * w + i) * 4;
+        for (let c = 0; c < 3; c++) px[at + c] = base[c] * k * (1 - t) + WHITE[c] * lit * t;
+        px[at + 3] = alpha;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    // La valla publicitaria del fondo, a 4 m de la línea
+    g.scale(1 / q, 1 / q);
+    const top = project(v, 0, 0.95, BOARDS)[1], s = v.f / (v.d + BOARDS);
+    g.fillStyle = '#1e1840'; g.fillRect(0, top, W, wall - top + 1);
+    g.fillStyle = '#564a8a'; g.fillRect(0, top, W, Math.max(1, q));
+    g.fillStyle = '#342c60';
+    for (let x = v.cx % (2 * s); x < W; x += 2 * s) g.fillRect(x, top + 3, Math.max(1, q * 0.7), wall - top - 5);
+    return cv;
+  }
+
+  // ----- La red: postes, cables, malla, cinta, bandas y antenas. «wave» la sacude cuando pasa el balón -----
+  function net(g, v, wave, W) {
+    const s = v.f / v.d, X = (x) => v.cx + x * s, Y = (m) => v.hy + (v.h - m) * s, thick = (m, min) => Math.max(min, m * s);
+    const sway = (px, down) => (wave ? wave.amp * (1 - down * 0.45) * Math.sin(wave.tau * 24 - Math.abs(px - v.cx) * 0.045) * Math.exp(-Math.abs(px - v.cx) / (W * 0.55)) : 0);
+    const y = (px, m) => Y(m) + sway(px, (TAPE - m) / (TAPE - LOW));
+    const run = (m, off, back) => {
+      const a = X(-NET), b = X(NET), n = Math.ceil((b - a) / 7);
+      for (let i = 0; i <= n; i++) {
+        const px = a + ((b - a) * (back ? n - i : i)) / n;
+        if (!i && !back) g.moveTo(px, y(px, m) + off); else g.lineTo(px, y(px, m) + off);
+      }
+    };
+    const strap = (m, from, to, style) => { g.fillStyle = style; g.beginPath(); run(m, from); run(m, to, true); g.closePath(); g.fill(); };
+    g.save();
+    // La sombra de la red sobre la línea central
+    const near = project(v, 0, 0, -0.5)[1], far = project(v, 0, 0, -0.1)[1];
+    g.fillStyle = 'rgba(10,3,20,.24)'; g.fillRect(X(-POST), far, X(POST) - X(-POST), near - far);
+    // Cables de la red a los postes
+    g.strokeStyle = '#aeb3c6'; g.lineWidth = thick(0.012, 0.8); g.beginPath();
+    for (const dir of [-1, 1]) {
+      const a = X(dir * NET), b = X(dir * POST);
+      g.moveTo(a, y(a, TAPE)); g.lineTo(b, Y(POSTTOP - 0.04)); g.moveTo(a, y(a, LOW)); g.lineTo(b, Y(LOW));
+    }
+    g.stroke();
+    // Postes: tubo de metal, funda acolchada y base
+    for (const dir of [-1, 1]) {
+      const px = X(dir * POST), foot = Y(0);
+      g.fillStyle = 'rgba(2,0,8,.5)'; g.beginPath(); g.ellipse(px, foot + 1, thick(0.34, 6), thick(0.07, 2), 0, 0, 6.2832); g.fill();
+      const tw = thick(0.1, 2.5), tube = g.createLinearGradient(px - tw / 2, 0, px + tw / 2, 0);
+      tube.addColorStop(0, '#4d5268'); tube.addColorStop(0.35, '#e9ecf6'); tube.addColorStop(1, '#3a3e52');
+      g.fillStyle = tube; g.fillRect(px - tw / 2, Y(POSTTOP), tw, foot - Y(POSTTOP));
+      g.fillStyle = '#f4f6ff'; g.fillRect(px - tw * 0.75, Y(POSTTOP) - thick(0.05, 1.5), tw * 1.5, thick(0.05, 1.5));
+      const pw = thick(0.3, 6), pad = g.createLinearGradient(px - pw / 2, 0, px + pw / 2, 0);
+      pad.addColorStop(0, '#111c52'); pad.addColorStop(0.36, '#3f6fe8'); pad.addColorStop(0.55, '#2a4bb4'); pad.addColorStop(1, '#0c1238');
+      g.fillStyle = pad; g.beginPath();
+      if (g.roundRect) g.roundRect(px - pw / 2, Y(1.9), pw, foot - Y(1.9) - 1, pw * 0.3); else g.rect(px - pw / 2, Y(1.9), pw, foot - Y(1.9) - 1);
+      g.fill();
+      g.fillStyle = '#ffd166';
+      for (const m of [1.72, 0.3]) g.fillRect(px - pw / 2, Y(m), pw, thick(0.06, 1.5));
+      g.fillStyle = '#2b2f42'; g.fillRect(px - thick(0.24, 5), foot - thick(0.07, 2), thick(0.48, 10), thick(0.08, 2.5));
+    }
+    // La malla, de cuadros de 10 cm
+    g.fillStyle = 'rgba(16,8,32,.3)'; g.fillRect(X(-NET), Y(TAPE), X(NET) - X(-NET), Y(LOW) - Y(TAPE));
+    g.strokeStyle = 'rgba(214,200,240,.55)'; g.lineWidth = Math.max(0.6, 0.015 * s); g.beginPath();
+    for (let m = LOW + 0.1; m < TAPE - 0.05; m += 0.1) run(m, 0);
+    for (let x = -NET; x <= NET + 0.001; x += 0.1) { const a = X(x); g.moveTo(a, y(a, TAPE)); g.lineTo(a, y(a, LOW)); }
+    g.stroke();
+    const low = thick(0.05, 1.6), tall = thick(0.08, 3.2);
+    strap(LOW, -low / 2, low / 2, '#d5cce4');
+    strap(TAPE, tall / 2, tall / 2 + 2, 'rgba(4,0,12,.45)');
+    strap(TAPE, -tall / 2, tall / 2, '#fff7e6');
+    strap(TAPE, tall * 0.12, tall / 2, '#d6c4c4');
+    // Bandas laterales sobre las líneas, y las antenas pegadas a ellas: asoman 80 cm sobre la cinta
+    for (const dir of [-1, 1]) {
+      const bx = X(dir * HALF), bw = thick(0.05, 1.6);
+      g.fillStyle = '#f2ead8'; g.fillRect(bx - bw / 2, y(bx, TAPE), bw, y(bx, LOW) - y(bx, TAPE));
+      const ax = bx + dir * (bw / 2 + thick(0.02, 1.2)), aw = thick(0.03, 2);
+      g.fillStyle = '#160a26'; g.fillRect(ax - aw / 2 - 0.7, Y(ANTENNA) - 0.7, aw + 1.4, y(ax, LOW) - Y(ANTENNA) + 1.4);
+      for (let i = 0, m = ANTENNA; m > LOW + 0.01; i++, m -= 0.1) {
+        g.fillStyle = i % 2 ? '#f6f2ea' : '#e2323f'; g.fillRect(ax - aw / 2, y(ax, m), aw, y(ax, Math.max(LOW, m - 0.1)) - y(ax, m) + 0.3);
+      }
+    }
+    g.restore();
+  }
+
+  // ----- El material: las figuras de src/gear.js, con los colores del balón puesto -----
+  function palette(skin) {
+    const a = skin ? skin.a : '#ffcd2e', b = skin ? skin.b : '#2f6fe0', c = skin ? skin.c : '#ffffff';
+    const mixHex = (h, k, t) => Cos.mix(h, k, t);
+    const ramp = (h) => [mixHex(h, '#ffffff', 0.45), h, mixHex(h, '#3a1040', 0.3), mixHex(h, '#170a2a', 0.55)].map(rgb);
+    const empty = (h) => [0.85, 0.68, 0.5].map((t) => rgb(mixHex(h, '#ffffff', t)));
+    const white = ['#ffffff', '#e9e7f4', '#bdb8d6', '#847ea6'];
+    const up = c.toLowerCase() === a.toLowerCase() ? '#ffffff' : c;
+    const UP = up.toLowerCase() === '#ffffff' ? white.map(rgb) : ramp(up), A = ramp(a);
+    const body2 = a.toLowerCase() === b.toLowerCase() ? up : a;
+    const dimmed = 0.3 * UP[1][0] + 0.59 * UP[1][1] + 0.11 * UP[1][2] < 90;   // almohadilla viva si el balón es oscuro
+    return [null, UP, A, ramp(b), ramp(mixHex(b, '#170a2a', 0.45)), dimmed ? A : UP, ramp(b), ramp(body2), empty(b), empty(body2), ramp(mixHex(b, '#170a2a', 0.34))];
+  }
+  const blank = (w, h) => ({ w, h, d: new Uint8ClampedArray(w * h * 4) });
+  const read = (cv) => ({ w: cv.width, h: cv.height, d: cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data });
+  function sprite(art, roles, tex) {
+    const out = blank(art.w, art.h);
+    const colours = art.p.map((p) => {
+      if (typeof p === 'string') return rgb('#' + p);
+      if (p[0] === 't') { const k = ((p[2] + 8) * tex.w + p[1] + 8) * 4; return [tex.d[k], tex.d[k + 1], tex.d[k + 2]]; }
+      return roles[p[0]][p[1]];
+    });
+    let at = 0;
+    for (let i = 0; i < art.r.length; i += 2) for (let n = 0; n < art.r[i]; n++, at++) {
+      const code = art.r[i + 1];
+      if (code) { out.d.set(colours[code - 1], at * 4); out.d[at * 4 + 3] = 255; }
+    }
+    return out;
+  }
+  function paste(b, s, x, y) {
+    for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
+      const k = (j * s.w + i) * 4;
+      if (s.d[k + 3] > 127 && x + i >= 0 && y + j >= 0 && x + i < b.w && y + j < b.h) b.d.set(s.d.subarray(k, k + 4), ((y + j) * b.w + x + i) * 4);
+    }
+  }
+  function turn(s, how) {   // 'flip' en espejo; 'left' y 'right', un cuarto de vuelta
+    const out = how === 'flip' ? blank(s.w, s.h) : blank(s.h, s.w);
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+      const nx = how === 'flip' ? s.w - 1 - x : how === 'left' ? y : s.h - 1 - y, ny = how === 'flip' ? y : how === 'left' ? s.w - 1 - x : x;
+      out.d.set(s.d.subarray((y * s.w + x) * 4, (y * s.w + x) * 4 + 4), (ny * out.w + nx) * 4);
+    }
+    return out;
+  }
+  // La luz de la sala sobre las figuras: filo cálido arriba y el rebote naranja del parqué abajo
+  function lit(s, shade) {
+    const out = blank(s.w, s.h); out.d.set(s.d);
+    const low = Array.from({ length: s.w }, (_, x) => { for (let y = s.h - 1; y >= 0; y--) if (s.d[(y * s.w + x) * 4 + 3]) return y; return -1; });
+    const isLine = (i) => s.d[i] === LINE[0] && s.d[i + 1] === LINE[1] && s.d[i + 2] === LINE[2];
+    const open = (x, y) => y < 0 || !s.d[(y * s.w + x) * 4 + 3] || isLine((y * s.w + x) * 4);
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+      const i = (y * s.w + x) * 4, up = low[x] - y;
+      if (!s.d[i + 3]) continue;
+      if (isLine(i)) { const k = Math.max(0, 1 - up / 14); out.d.set([26 + 44 * k, 14 + 16 * k, 34 - 14 * k], i); continue; }
+      let c = [s.d[i] * 0.95 * shade, s.d[i + 1] * 0.89 * shade, s.d[i + 2] * 0.86 * shade];
+      if (up < 8) { const t = 0.5 * (1 - up / 8); c = c.map((v, k) => v * (1 - t) + [178, 92, 46][k] * t); }
+      else if (open(x, y - 1)) c = c.map((v, k) => v * 0.62 + [255, 220, 162][k] * 0.38);
+      out.d.set(c, i);
+    }
+    return out;
+  }
+  const canvasOf = (b) => {
+    const cv = document.createElement('canvas'); cv.width = b.w; cv.height = b.h;
+    const g = cv.getContext('2d'), img = g.createImageData(b.w, b.h); img.data.set(b.d); g.putImageData(img, 0, 0);
+    return cv;
+  };
+  // [figura, giro, centro a lo ancho y línea de apoyo (en píxeles de dibujo, respecto a la bolsa), luz]
+  const ITEMS = [['bag', null, 0, 45, 0.96], ['bottle1', null, -47.5, 48, 0.98], ['knee', null, 48, 49, 0.96], ['shoe', 'flip', 20.5, 57, 0.9],
+    ['knee', 'left', 50.5, 66, 1], ['bottle2', 'right', -46, 66, 1], ['shoe', null, -9.5, 68, 1]];
+  let made = null;
+  function gearSet(skin) {
+    const key = JSON.stringify(skin || 0);
+    if (made && made.key === key) return made.set;
+    const roles = palette(skin), tex = read(Art.ballSprite(26, 3, null, skin)), mini = read(Art.ballSprite(3, 3, null, skin));
+    const make = (name) => {
+      const s = sprite(GEAR[name], roles, tex);
+      if (name.startsWith('bottle')) paste(s, mini, (s.w >> 1) - (mini.w >> 1), s.h - 7 - (mini.h >> 1));
+      if (name === 'bag') paste(s, mini, GEAR.bag.patch[0] - (mini.w >> 1), GEAR.bag.patch[1] - (mini.h >> 1));
+      return s;
+    };
+    const set = ITEMS.map(([name, how, cx, base, shade]) => {
+      const z = (GEARZ * HOME.h) / (HOME.h + (base - 45) * SPRITE);          // metros desde la cámara de la portada
+      const s = how ? turn(make(name), how) : make(name);
+      let top = s.h, bottom = 0;
+      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.d[(y * s.w + x) * 4 + 3]) { top = Math.min(top, y); bottom = y + 1; }
+      return { cv: canvasOf(lit(s, shade)), x: ((cx + 1.2) * SPRITE * z) / GEARZ, depth: z - HOME.d, top, bottom };
+    });
+    made = { key, set };
+    return set;
+  }
+  function gear(g, v, skin, alpha = 1) {
+    if (alpha <= 0) return;
+    for (const it of gearSet(skin)) {
+      const z = v.d + it.depth;
+      if (z < 0.5) continue;
+      const k = (SPRITE * v.f) / z, [sx, sy] = project(v, it.x, 0, it.depth), w = it.cv.width * k, h = it.cv.height * k, x = sx - w / 2;
+      g.save(); g.globalAlpha = alpha;
+      for (const [grow, a] of [[0.74, 0.2], [0.55, 0.32]]) { g.fillStyle = `rgba(20,6,16,${a})`; g.beginPath(); g.ellipse(sx, sy, w * grow, Math.max(1.2, w * grow * 0.17), 0, 0, 6.2832); g.fill(); }
+      g.imageSmoothingEnabled = false;
+      g.globalAlpha = 0.17 * alpha; g.translate(0, sy); g.scale(1, -0.42); g.drawImage(it.cv, x, -h, w, h);       // el reflejo en el parqué
+      g.restore();
+      g.save(); g.globalAlpha = alpha; g.imageSmoothingEnabled = false; g.drawImage(it.cv, x, sy - h + k, w, h); g.restore();
+    }
+  }
+
+  // ----- Los dos focos, su luz y el polvo que flota en ella -----
+  const MOTES = Array.from({ length: 56 }, (_, i) => ({ x: (i * 0.618) % 1, y: (i * 0.373 + 0.11) % 1, v: 0.6 + ((i * 7) % 10) / 10, ph: i * 2.39 }));
+  function lamps(g, v, t, alpha) {
+    if (alpha <= 0) return;
+    const s = v.f / v.d, glow = (0.86 + 0.14 * Math.sin(t * 1.3)) * alpha;
+    g.save(); g.globalAlpha = alpha;
+    for (const dir of [-1, 1]) {
+      const [lx, ly] = project(v, dir * 3.3, 5.1, 0), [bx, by] = project(v, dir * 0.9, 0, -6);
+      const beam = g.createLinearGradient(lx, ly, bx, by);
+      beam.addColorStop(0, `rgba(255,214,150,${0.11 * glow})`); beam.addColorStop(1, 'rgba(255,214,150,0)');
+      g.globalAlpha = 1; g.fillStyle = beam;
+      for (const wide of [1.5, 1, 0.55]) { g.beginPath(); g.moveTo(lx - 0.18 * s * wide, ly); g.lineTo(lx + 0.18 * s * wide, ly); g.lineTo(bx + 1.8 * s * wide, by); g.lineTo(bx - 1.8 * s * wide, by); g.fill(); }
+      g.fillStyle = '#ffdf9c';
+      for (let i = dir > 0 ? 1 : 0; i < MOTES.length; i += 2) {
+        const m = MOTES[i], u = (((m.y - (t * m.v * 0.022)) % 1) + 1) % 1;
+        const x = lx + (bx - lx) * u + (m.x - 0.5) * 2 * (0.18 + 1.5 * u) * s + Math.sin(t * 0.4 + m.ph) * 3;
+        g.globalAlpha = alpha * (1 - u) * (0.3 + 0.4 * (0.5 + 0.5 * Math.sin(t * 1.7 + m.ph * 3))); g.fillRect(x, ly + (by - ly) * u, 1.5, 1.5);
+      }
+      g.globalAlpha = alpha; g.fillStyle = '#1a0e22'; g.fillRect(lx - 0.3 * s - 1, ly - 0.17 * s - 1, 0.6 * s + 2, 0.17 * s + 2);
+      g.fillStyle = '#463e62'; g.fillRect(lx - 0.3 * s, ly - 0.17 * s, 0.6 * s, 0.17 * s);
+      g.fillStyle = '#fff4c8'; g.fillRect(lx - 0.2 * s, ly + 1, 0.4 * s, Math.max(2, 0.05 * s));
+    }
+    g.restore();
+  }
+
+  // Sube o baja la cámara (sin cambiar el tamaño de nada) hasta que el material quede a la misma distancia de «from» y «to»
+  function centred(v, skin, from, to) {
+    const middle = (h) => {
+      const view = camera({ d: v.d, h }, v.f, v.cx, tapeOf(v));
+      let top = Infinity, bottom = -Infinity;
+      for (const it of gearSet(skin)) {
+        const k = (SPRITE * view.f) / (view.d + it.depth), foot = project(view, it.x, 0, it.depth)[1] + k - it.cv.height * k;
+        top = Math.min(top, foot + it.top * k); bottom = Math.max(bottom, foot + it.bottom * k + it.cv.width * k * 0.08);   // y su sombra
+      }
+      return (top + bottom) / 2;
+    };
+    const a = middle(0.6), b = middle(1);              // va en línea recta con la altura
+    return camera({ d: v.d, h: 0.6 + (0.4 * ((from + to) / 2 - a)) / (b - a) }, v.f, v.cx, tapeOf(v));
+  }
+
+  // ----- La pista entera vista desde una cámara: suelo, material, red y focos. Se usa igual en el saque, en el vuelo y en
+  // la portada. El suelo tiene puntos de «q» píxeles; «pad» deja margen para las sacudidas y «keep» guarda el suelo -----
+  let kept = null;
+  function draw(g, view, W, H, { q, skin, time, pad = 0, keep = false, lights = 1, mesh = true, kit = 1 }) {
+    const key = keep && [W, H, q, view.d, view.h, view.f, view.hy].join();
+    let ground = keep && kept && kept.key === key ? kept.img : null;
+    if (!ground) {
+      ground = floor(W + pad * 2, H + pad, { ...view, cx: view.cx + pad }, q);
+      if (keep) kept = { key, img: ground };
+    }
+    g.save(); g.imageSmoothingEnabled = false; g.drawImage(ground, -pad, 0, ground.width * q, ground.height * q); g.restore();
+    gear(g, view, skin, kit);
+    if (mesh) net(g, view, null, W);
+    lamps(g, view, time, lights);
+  }
+
+  return { HOME, SERVE, camera, project, tapeOf, scaleFor, homeView, serveView, mix, floor, net, gear, centred, lamps, draw };
+})();
+
+// La portada: la pista (src/arena.js) vista desde el fondo, con el material en el suelo. Aquí se coloca
+// a la medida de la pantalla y, al venir de la intro, la cámara vuela desde el saque hasta su sitio
+const Home = (() => {
+  const PPM = 23;      // píxeles por metro en la red cuando la escala de la portada es 1
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+  let live = null;
+
+  const look = (me, view, lights, kit = 1) => ({ q: me.q, skin: Meta.equipped('ball').skin, time: me.t, lights, kit });
+  function paint(me) {
+    const g = me.cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, me.cv.width, me.cv.height);
+    g.drawImage(me.still, 0, 0);
+    g.setTransform(me.ratio, 0, 0, me.ratio, 0, 0);
+    Arena.lamps(g, me.view, me.t, 1);
+  }
+  // Un fotograma del vuelo de la cámara
+  function flight(me, u) {
+    me.fly.u = u;
+    const e = ease(u), view = Arena.mix(me.fly.from, me.view, e), g = me.cv.getContext('2d');
+    g.setTransform(me.ratio, 0, 0, me.ratio, 0, 0); g.clearRect(0, 0, me.W, me.H);
+    Arena.draw(g, view, me.W, me.H, look(me, view, 1, clamp((u - 0.5) / 0.45)));      // el material aparece al llegar
+    me.fly.step(e, Arena.tapeOf(view));
+  }
+
+  function mount(screen, lockup) {
+    const title = screen.querySelector('.title'), stage = title.querySelector('.stage'), cv = title.querySelector('.court'), mark = title.querySelector('.mark canvas');
+    // Posiciones de maquetación (offsetTop): no cuentan las transformaciones de la entrada,
+    // así se puede recolocar en cualquier momento sin que salga descuadrado
+    const at = (n) => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    // Dónde cae, dentro de la pantalla, la cinta de la red y el borde de arriba del botón de jugar
+    const measure = () => {
+      const base = at(screen);
+      return { tape: at(mark) - base + lockup.tape, button: at(title.querySelector('.start')) - base };
+    };
+    const over = () => at(title) - at(screen) + title.offsetHeight + parseFloat(getComputedStyle(screen).paddingBottom) - screen.clientHeight;
+    const actions = title.querySelector('.actions');
+    // La columna de botones, tan ancha como la red de antena a antena: queda todo centrado bajo ella
+    const column = (S) => { actions.style.width = clamp(Math.round((9 * PPM + 2) * S), 280, 360) + 'px'; };
+    const me = { cv, view: null, still: null, fly: null, t: 0, W: 0, H: 0, ratio: 1, q: 1.5 };
+    me.layout = () => {
+      const wide = screen.clientWidth || 390, ideal = Arena.scaleFor(wide);
+      const NEED = 170;      // de la cinta al botón, en píxeles de escala 1
+      const fit = () => {
+        let height = Math.round(NEED * ideal - 44);
+        stage.style.height = height + 'px'; lockup.relayout();
+        for (let i = 0; i < 3; i++) {
+          const m = measure(), extra = over();
+          height = Math.max(0, Math.round(extra > 1 ? height - extra : height + NEED * ideal - (m.button - m.tape)));
+          stage.style.height = height + 'px'; lockup.relayout();
+        }
+        const m = measure();
+        return { m, S: clamp((m.button - m.tape) / NEED, 0.95, ideal) };
+      };
+      column(ideal); column(fit().S);
+      const { m, S } = fit();
+      me.W = wide; me.H = screen.clientHeight || 700; me.ratio = Math.min(2, window.devicePixelRatio || 1);      // como la intro
+      cv.width = Math.round(me.W * me.ratio); cv.height = Math.round(me.H * me.ratio);
+      cv.style.width = me.W + 'px'; cv.style.height = me.H + 'px';
+      cv.style.left = screen.getBoundingClientRect().left - title.getBoundingClientRect().left + 'px'; cv.style.top = at(screen) - at(title) + 'px';
+      const flat = Arena.homeView(me.W / 2, m.tape, PPM * S);
+      // El material, justo en medio entre el pie de la red (la línea central) y el botón de jugar
+      me.view = Arena.centred(flat, Meta.equipped('ball').skin, Arena.project(flat, 0, 0, 0)[1], m.button); me.q = S;
+      me.still = document.createElement('canvas'); me.still.width = cv.width; me.still.height = cv.height;
+      const g = me.still.getContext('2d'); g.setTransform(me.ratio, 0, 0, me.ratio, 0, 0);
+      Arena.draw(g, me.view, me.W, me.H, look(me, me.view, 0));
+      if (me.fly) flight(me, me.fly.u || 0); else paint(me);
+    };
+    live = me;
+    me.layout();
+    if (document.fonts) document.fonts.load('22px "Spiker Pixel"').then(() => { if (cv.isConnected) me.layout(); });
+    if (calm) return;
+    let born = null, last = 0;
+    const tick = (now) => {
+      if (!cv.isConnected || screen.hidden) return;
+      if (born === null) born = now;
+      me.t = (now - born) / 1000;
+      if (me.fly) {
+        if (me.fly.from0 === undefined) me.fly.from0 = now;
+        const u = clamp((now - me.fly.from0) / me.fly.ms);
+        flight(me, u);
+        if (u >= 1) { me.fly = null; paint(me); }
+      } else if (now - last > 80) { last = now; paint(me); }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  // Vuelo desde la cámara del saque (pantalla de W × H) hasta la de la portada; «step(avance, alturaDeLaCinta)» mueve lo que va pegado a la red
+  function fly(W, H, ms, step) {
+    if (!live || calm) return;
+    live.fly = { from: Arena.serveView(W, H), ms, step };
+    flight(live, 0);
+  }
+  window.addEventListener('resize', () => { if (live && live.cv.isConnected) live.layout(); });
+
+  return { mount, fly };
+})();
+
 // ===== Pantallas: menú, previa, plantilla, sobres, entrenamientos y resultados =====
 const UI = (() => {
   const POS_SHORT = { COL: 'COL', OPU: 'OPU', PUN: 'PUN', CEN: 'CEN', LIB: 'LIB' };
@@ -8301,20 +8718,29 @@ const UI = (() => {
   }
 
   // El título se dibuja en un lienzo, con el mismo rótulo que la intro
-  // Al llegar desde la intro, el rótulo sube desde el centro hasta su sitio y aparecen los botones
+  // Al llegar desde la intro, la cámara vuela por la pista hasta su sitio y aparecen los botones
   function arrive(mark, introWidth) {
-    const h1 = el.querySelector('.mark'), top = h1.getBoundingClientRect().top, host = el.getBoundingClientRect();
-    const from = host.top + host.height * 0.47 - (top + mark.tape);
+    const h1 = el.querySelector('.mark'), host = el.getBoundingClientRect();
     if (!h1.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tape = h1.getBoundingClientRect().top - host.top + mark.tape, grow = introWidth / mark.width - 1;
     h1.style.transformOrigin = `50% ${mark.tape}px`;
-    h1.animate([{ transform: `translateY(${from}px) scale(${introWidth / mark.width})` }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.65, 0, .2, 1)' });
-    for (const n of el.querySelectorAll('.actions')) n.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 450, easing: 'ease-out', fill: 'backwards' });
+    // La cámara vuela del saque a la portada por la misma pista, y el nombre va pegado a la cinta de la red
+    Home.fly(host.width, host.height, 1250, (e, y) => {
+      h1.style.transform = e < 1 ? `translateY(${y - tape}px) scale(${1 + grow * (1 - e)})` : '';
+    });
+    // Mientras entran, los botones (aún invisibles) no se pueden pulsar sin querer
+    const buttons = el.querySelector('.actions');
+    buttons.style.pointerEvents = 'none';
+    setTimeout(() => { buttons.style.pointerEvents = ''; }, 1200);
+    buttons.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 800, easing: 'ease-out', fill: 'backwards' });
   }
   function title(fromIntro) {
     const run = Meta.state.run, prize = Meta.chest();
     show(`<div class="title">
+      <canvas class="court" aria-hidden="true"></canvas>
       <button class="tune${Meta.state.meta.noMusic ? ' off' : ''}" data-act="titleMusic" aria-label="Música" aria-pressed="${!Meta.state.meta.noMusic}">♪</button>
       <div class="logo"><h1 class="mark" aria-label="Spiker"><canvas aria-hidden="true"></canvas></h1></div>
+      <div class="stage" aria-hidden="true"></div>
       <div class="actions">
         ${Meta.offer() ? '<button class="notice" data-act="starOpen" data-arg="title"><span>Tienes un fichaje permanente por elegir</span><b>Elegir ›</b></button>' : ''}
         ${prize ? `<button class="notice" data-act="prize" data-arg="title"><span>Tienes un premio sin abrir</span><b>Abrir ›</b></button>` : ''}
@@ -8325,7 +8751,9 @@ const UI = (() => {
         <button class="ghost keepsafe" data-act="backup">${Locker.pix('card', 14)} Memory Card</button>
       </div>
     </div>`, 'home');
-    const mark = Lockup.mount(el.querySelector('.mark canvas'));
+    // La red de la portada es la de la pista (src/arena.js); el rótulo va sin la suya
+    const mark = Lockup.mount(el.querySelector('.mark canvas'), { net: 0, maxH: () => el.clientHeight * 0.17 });
+    Home.mount(el, mark);
     if (fromIntro === true) arrive(mark, Lockup.measure(Math.min(el.clientWidth * 0.8, 400), Math.min(2, window.devicePixelRatio || 1), el.clientHeight * 0.46).width);
   }
 
@@ -9237,10 +9665,9 @@ const Lockup = (() => {
 
   // La red: cinta cosida, malla anudada y banda inferior. «reveal» la tiende desde el centro y «wave» la sacude.
   // Con «rig» (de 0 a 1) se ven además las bandas laterales, las antenas, los cables y los postes acolchados
-  function net(g, W, cx, y, mesh, reveal, wave, rig = 0) {
-    const half = ((W / 2 + 4) * (1 - rig) + (W / 2 - 22) * rig) * reveal;
+  function net(g, W, cx, y, mesh, reveal, wave, rig = 0, foot = 0, post = W / 2 - 10, side = Math.min(W * 0.35, 240)) {
+    const half = ((W / 2 + 4) * (1 - rig) + (post - 12) * rig) * reveal;
     if (half <= 1) return;
-    const side = Math.min(W * 0.35, 240);
     const sag = (x) => { const u = (x - cx) / (W / 2); return Math.max(0, 1 - u * u); };
     // Altura de un punto de la red: «d» va de 0 (la cinta) a 1 (el borde de abajo), que cuelga un poco más
     const at = (x, d) => y + d * mesh + sag(x) * (0.8 + d * 2.6) +
@@ -9285,12 +9712,11 @@ const Lockup = (() => {
     g.beginPath(); run(0, -tall / 2 + 2.2); g.stroke();
     g.beginPath(); run(0, tall / 2 - 1.6); g.stroke();
     g.setLineDash([]);
-    if (rig > 0.01 && reveal >= 1) rigging(g, W, cx, y, mesh, at, half, side, rig);
+    if (rig > 0.01 && reveal >= 1) rigging(g, W, cx, y, mesh, at, half, side, rig, foot || y + mesh + 40, post);
     g.restore();
   }
-  function rigging(g, W, cx, y, mesh, at, half, side, rig) {
+  function rigging(g, W, cx, y, mesh, at, half, side, rig, foot, post) {
     g.globalAlpha = rig;
-    const foot = y + mesh + 40;
     for (const dir of [-1, 1]) {
       // Banda lateral, sobre la línea de banda
       const bx = cx + dir * side;
@@ -9305,7 +9731,7 @@ const Lockup = (() => {
         g.fillStyle = i % 2 ? '#ffffff' : '#ff7b7b'; g.fillRect(ax - 2, py, 1.2, h);
       }
       // Cables de los extremos al poste
-      const px = cx + dir * (W / 2 - 10), ex = cx + dir * half;
+      const px = cx + dir * post, ex = cx + dir * half;
       g.strokeStyle = '#aeb3c6'; g.lineWidth = 1.2; g.beginPath();
       g.moveTo(ex, at(ex, 0)); g.lineTo(px, y - 3); g.moveTo(ex, at(ex, 1)); g.lineTo(px, y + mesh + 4); g.moveTo(ex, at(ex, 0)); g.lineTo(ex, at(ex, 1));
       g.stroke();
@@ -9331,10 +9757,14 @@ const Lockup = (() => {
 
   // «y» es la altura de la cinta; «a», los segundos desde que empieza la entrada (con «a» grande todo está en su sitio)
   // «up»: la red ya está tendida (la intro la enseña antes de que llegue el balón); «ripple»: su sacudida al pasarlo
-  function draw(g, { W, cx, y, m, a = 9, sweep = -1, up = false, ripple = null, rig = 0 }) {
+  function draw(g, { W, cx, y, m, a = 9, sweep = -1, up = false, ripple = null, rig = 0, foot = 0, post, side, mesh = 1 }) {
     const fall = clamp01((a - 0.14) / 0.24), drop = 1 - fall * fall;
     const wave = a > 0.38 && a < 2 ? { amp: 11 * Math.exp(-(a - 0.38) * 3.2), tau: a - 0.38 } : null;
-    net(g, W, cx, y, m.mesh, up ? 1 : 1 - Math.pow(1 - clamp01((a - 0.05) / 0.34), 3), ripple || wave, rig);
+    if (mesh > 0) {
+      g.save(); g.globalAlpha = mesh;
+      net(g, W, cx, y, m.mesh, up ? 1 : 1 - Math.pow(1 - clamp01((a - 0.05) / 0.34), 3), ripple || wave, rig, foot, post, side);
+      g.restore();
+    }
     // Al clavarse se hunde con la red y rebota un par de veces hasta quedarse quieto
     const b = a - 0.38, sink = b > 0 && b < 0.7 ? Math.sin(b * 19) * 9 * Math.exp(-b * 6) : 0;
     if (fall > 0) stamp(g, m, NAME, cx, y - m.gap - (CAP - 1 + INK) * m.s - drop * y * 0.9 + sink, sweep, clamp01(fall * 3));
@@ -9365,12 +9795,12 @@ const Lockup = (() => {
   }
 
   // El mismo rótulo, ya quieto y con sus destellos, en la cabecera del menú. Devuelve las medidas y la altura de la cinta
-  function mount(cv) {
+  function mount(cv, { net: mesh = 1, maxH = null } = {}) {
     const box = cv.parentNode.parentNode, ratio = Math.min(3, window.devicePixelRatio || 1);
-    let m = null, W = 0, H = 0, y = 0, last = -1;
+    let m = null, W = 0, H = 0, y = 0, last = -1, shown = -1, fade = null;
     const layout = () => {
       W = cv.parentNode.clientWidth || 360;
-      m = measure(Math.min(W * 0.74, 360), ratio, Math.max(90, box.clientHeight - 64));
+      m = measure(Math.min(W * 0.74, 360), ratio, Math.max(90, maxH ? maxH() : box.clientHeight - 64));
       H = Math.ceil(m.tall + 24); y = 12 + m.up;
       cv.width = Math.round(W * ratio); cv.height = Math.round(H * ratio);
       cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -9378,7 +9808,8 @@ const Lockup = (() => {
     const paint = (sweep) => {
       const g = cv.getContext('2d');
       g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, W, H);
-      draw(g, { W, cx: W / 2, y, m, sweep });
+      draw(g, { W, cx: W / 2, y, m, sweep, mesh });
+      shown = sweep;
     };
     layout(); paint(-1);
     if (document.fonts) document.fonts.load('22px "Spiker Pixel"').then(() => { layout(); paint(-1); });
@@ -9387,12 +9818,22 @@ const Lockup = (() => {
       if (!cv.isConnected) return;
       const sweep = sweepAt((now - born) / 1000 - 0.9);
       // Solo se repinta mientras pasa el destello, y nunca con la pantalla escondida (en pleno partido)
-      if ((sweep >= 0 || last >= 0) && !cv.closest('[hidden]')) paint(sweep);
+      if (fade) {                                   // la red se va en «fade.ms» milisegundos
+        if (fade.from === null) fade.from = now + 150;
+        mesh = 1 - clamp01((now - fade.from) / fade.ms);
+        paint(sweep);
+        if (!mesh) fade = null;
+      } else if ((sweep >= 0 || last >= 0) && !cv.closest('[hidden]')) paint(sweep);
       last = sweep;
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    return { m, tape: y, width: m.width };
+    const out = {
+      m, tape: y, width: m.width,
+      relayout: () => { layout(); paint(shown); out.m = m; out.tape = y; out.width = m.width; },
+      fadeNet: (ms) => { if (ms > 0) fade = { from: null, ms }; else { mesh = 0; paint(shown); } },
+    };
+    return out;
   }
 
   return { measure, draw, net, backdrop, sweepAt, mount };
@@ -9409,6 +9850,7 @@ const Intro = (() => {
   const clamp01 = (v) => clamp(v, 0, 1);
   const rnd = (a, b) => a + Math.random() * (b - a);
   const HIT = 0.1;          // lo que el balón pasa aplastado contra la mano
+  const LEAVE = 1.25;       // segundos desde que cruza la red hasta que se pasa sola a la portada
   const DIVE = 0.17;        // de la red al suelo del otro campo
   const S = 52;             // lado del balón en su tira
   const FIRE = ['#ffffff', '#fff6c8', '#ffd166', '#ff8f1f', '#ff2d55'];
@@ -9516,7 +9958,7 @@ const Intro = (() => {
   }
   // Dónde está el balón «s» segundos después del golpe
   function where(s) {
-    const v = serve, far = v.k0 * 0.36;
+    const v = serve, far = v.k0 * 0.22;
     if (s <= HIT) return { x: v.x0, y: v.y0, k: v.k0, phase: 'hit' };
     const u = (s - HIT) / v.fly;
     if (u <= 1) {
@@ -9525,7 +9967,7 @@ const Intro = (() => {
       const lift = Math.sin(Math.PI * Math.pow(u, 0.9)) * H * 0.12;
       return { x: v.x0 + (v.xc - v.x0) * e, y: v.y0 + (v.yc - v.y0) * e - lift, k: v.k0 / (1 + (v.k0 / far - 1) * e), phase: 'fly' };
     }
-    const d = (s - v.cross) / DIVE, floor = { x: v.xc + (v.xc - v.x0) * 0.35, y: tapeY() + H * 0.13 };
+    const d = (s - v.cross) / DIVE, floor = { x: v.xc + (v.xc - v.x0) * 0.35, y: Arena.project(Arena.serveView(W, H), 0, 0, 5)[1] };
     if (d <= 1) return { x: v.xc + (floor.x - v.xc) * d, y: v.yc + (floor.y - v.yc) * d * d, k: far * (1 - d * 0.25), phase: 'dive' };
     const b = d - 1;                           // el bote: sale despedido hacia el fondo de la grada
     return { x: floor.x + (floor.x - v.x0) * 0.4 * b, y: floor.y - H * (0.2 * b - 0.03 * b * b), k: far * 0.72, phase: 'out', b };
@@ -9549,23 +9991,13 @@ const Intro = (() => {
     g.fillStyle = color; g.fillText(text, x, y);
     g.globalAlpha = 1;
   }
-  // La pista en penumbra: solo las líneas, lo justo para saber desde dónde se saca
-  function court(alpha) {
-    if (alpha <= 0) return;
-    const top = tapeY() + lockup().mesh + 40, bottom = H * 1.04, cx = W / 2;
-    const edge = (y) => Math.min(W * 0.35, 240) + (W * 0.3 * (y - top)) / (bottom - top);
-    g.save(); g.globalAlpha = alpha;
-    const floor = g.createLinearGradient(0, top, 0, H);
-    floor.addColorStop(0, 'rgba(255,150,80,.03)'); floor.addColorStop(1, 'rgba(255,150,80,.17)');
-    g.fillStyle = floor; g.beginPath(); g.moveTo(cx - edge(top), top); g.lineTo(cx + edge(top), top); g.lineTo(cx + edge(bottom), bottom); g.lineTo(cx - edge(bottom), bottom); g.fill();
-    g.strokeStyle = 'rgba(255,230,190,.26)'; g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(cx - edge(bottom), bottom); g.lineTo(cx - edge(top), top); g.lineTo(cx + edge(top), top); g.lineTo(cx + edge(bottom), bottom);
-    const three = top + (bottom - top) * 0.3;
-    g.moveTo(cx - edge(three), three); g.lineTo(cx + edge(three), three);
-    g.stroke();
-    g.restore();
+  // La pista detrás del saque: la misma de la portada (src/arena.js), vista desde más atrás
+  function court() {
+    if (W < 60 || H < 60) return;                      // lienzo aún sin medidas
+    Arena.draw(g, Arena.serveView(W, H), W, H, { q: Arena.scaleFor(W), skin: Meta.equipped('ball').skin, time: clock, pad: 16, keep: true, mesh: false, kit: 0 });
   }
+  // La red va aparte: el balón pasa primero por delante de ella y luego por detrás
+  const netting = (wave) => Arena.net(g, Arena.serveView(W, H), wave, W);
   // Rastro de fuego: tres trazos superpuestos, del rojo ancho al blanco fino
   function streak() {
     if (trail.length < 2) return;
@@ -9627,9 +10059,9 @@ const Intro = (() => {
     const h = home(), r = (S * h.k) / 2, m = lockup(), y = tapeY();
     const jolt = t - nudge < 0.45 ? Math.sin((t - nudge) * 40) * 9 * (1 - (t - nudge) / 0.45) : 0;
     const bob = Math.sin(t * 2.4) * 5;
-    Lockup.backdrop(g, W, H, y, clock);
-    court(1);
-    Lockup.net(g, W, W / 2, y, m.mesh, 1, null, 1);
+    Lockup.backdrop(g, W, H, H * 0.3, clock);   // el mismo fondo que la portada
+    court();
+    netting(null);
     g.fillStyle = 'rgba(8,2,16,.6)'; g.beginPath(); g.ellipse(h.x, h.y + r + 24 , r * (0.8 - bob * 0.012), r * 0.17, 0, 0, 6.2832); g.fill();
     const glow = g.createRadialGradient(h.x, h.y + bob, r * 0.6, h.x, h.y + bob, r * 2.1);
     glow.addColorStop(0, `rgba(255,190,90,${0.34 + 0.1 * Math.sin(t * 4)})`); glow.addColorStop(1, 'rgba(255,150,60,0)');
@@ -9696,8 +10128,8 @@ const Intro = (() => {
     // Un empujón de cámara hacia la red mientras vuela
     const zoom = calm ? 1 : 1 + 0.07 * clamp01((t - HIT) / v.fly) * (1 - clamp01(a / 0.3));
     if (zoom !== 1) { g.translate(cx, y); g.scale(zoom, zoom); g.translate(-cx, -y); }
-    Lockup.backdrop(g, W, H, y, clock);
-    court(1 - clamp01((a - 0.15) / 0.5));
+    Lockup.backdrop(g, W, H, H * 0.3, clock);
+    court();
     speedLines(t < HIT ? 0 : 1 - clamp01((a + 0.02) / 0.22));
 
     const spin = t * 46, fade = p.phase === 'out' ? 1 - clamp01(p.b / 1.4) : 1;
@@ -9723,13 +10155,14 @@ const Intro = (() => {
     };
 
     if (a < 0) {                                  // todavía de este lado: por delante de la red
-      Lockup.net(g, W, cx, y, m.mesh, 1, null, 1);
+      netting(null);
       draw();
     } else {                                      // ya ha pasado: por detrás de la red y del nombre
       draw();
       const ripple = a < 0.32 ? { amp: 14 * Math.exp(-a * 5), tau: a } : null;
-      // Antenas y postes se apagan según se forma el nombre: al final queda como en la portada
-      Lockup.draw(g, { W, cx, y, m, a: a + 0.06, sweep: Lockup.sweepAt(a - 1.1), up: true, ripple, rig: 1 - clamp01((a - 0.22) / 0.5) });
+      netting(ripple || (a > 0.38 && a < 2 ? { amp: 11 * Math.exp(-(a - 0.38) * 3.2), tau: a - 0.38 } : null));
+      // El nombre se clava en la red: de aquí la cámara vuela a la portada
+      Lockup.draw(g, { W, cx, y, m, a: a + 0.06, sweep: Lockup.sweepAt(a - 1.1), mesh: 0 });
     }
     fx(dt);
     g.restore();
@@ -9738,14 +10171,13 @@ const Intro = (() => {
     if (a >= 0 && a < 0.24 && !calm) { g.fillStyle = `rgba(255,246,222,${0.55 * (1 - a / 0.24)})`; g.fillRect(0, 0, W, H); }
     // La velocidad del saque, como en la tele
     const shown = t - HIT - 0.12;
-    if (shown > 0 && a < 1.7) {
+    if (shown > 0 && a < LEAVE) {
       const pop = 1 + 0.5 * Math.max(0, 1 - shown / 0.16);
       g.save(); g.translate(cx, H * 0.69); g.scale(pop, pop);
-      label(v.kmh + ' km/h', 0, 0, 36, clamp01((1.7 - a) / 0.3), '#ffd166', '"SB Num", "Pixelify Sans", monospace', 700);
-      label('SAQUE EN ROSCA', 0, 28, 12, clamp01((1.7 - a) / 0.3) * 0.9, '#f7ecd8');
+      label(v.kmh + ' km/h', 0, 0, 36, clamp01((LEAVE - a) / 0.3), '#ffd166', '"SB Num", "Pixelify Sans", monospace', 700);
+      label('SAQUE EN ROSCA', 0, 28, 12, clamp01((LEAVE - a) / 0.3) * 0.9, '#f7ecd8');
       g.restore();
     }
-    if (a > 1.7) label('TOCA PARA CONTINUAR', cx, H * 0.9, 12, clamp01((a - 1.7) / 0.5) * (0.72 + 0.23 * Math.sin(t * 3)), '#b9aacd');
   }
   const cue = (key, at, fn) => { if (t >= at && !cues.has(key)) { cues.add(key); fn(); } };
 
@@ -9754,7 +10186,9 @@ const Intro = (() => {
     t += dt; clock += dt;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
-    if (state === 'wait') waiting(); else running(dt);
+    if (state === 'wait') return waiting();
+    running(dt);
+    if (t - serve.cross > LEAVE) finish();       // con el nombre ya puesto, la portada llega sola
   }
   return { init, resize, play, step, get active() { return state !== 'off'; } };
 })();
