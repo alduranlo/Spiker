@@ -219,6 +219,8 @@ button.ghost { background: transparent; border-color: rgba(185, 170, 205, .35); 
 .card.r3 { animation: aura 1.8s ease-in-out infinite alternate; }
 @keyframes aura { from { box-shadow: 0 0 12px rgba(255, 205, 70, .65), inset 0 0 0 2px rgba(255, 255, 255, .3); } to { box-shadow: 0 0 26px rgba(255, 130, 220, .8), inset 0 0 0 2px rgba(255, 255, 255, .6); } }
 .glint { position: absolute !important; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: #fff; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); pointer-events: none; z-index: 2 !important; opacity: 0; animation: twinkle 2.4s var(--d) ease-in-out infinite; }
+/* Móvil flojo (lo decide src/perf.js): los brillos de las cartas se quedan quietos, que obligan a repintar sin parar */
+.lite .r1 > .sheen, .lite .r2 > .foil, .lite .r3 > .foil, .lite .card.r3, .lite .r3 > .stand > .disc { animation: none; }
 @keyframes twinkle { 0%, 55%, 100% { opacity: 0; scale: .2; rotate: 0deg; } 76% { opacity: 1; scale: 1.2; rotate: 45deg; } }
 .card.sel { outline: 3px solid #7ee08a; }
 .c-head { display: flex; justify-content: space-between; align-items: flex-start; z-index: 2 !important; }
@@ -2383,6 +2385,21 @@ const Cam = {
     return { x: ((px - this.W / 2) * depth) / this.f, y: depth - this.D };
   },
 };
+
+// ===== Modo ligero: si el móvil no da para ir fluido, se pinta con menos puntos y sin adornos caros =====
+// Se decide solo: hace falta ir varios segundos seguidos por debajo de unos 28 fotogramas por segundo (un iPhone en ahorro de batería va a 30 y no cuenta)
+const Perf = (() => {
+  let lite = false, avg = 16, slow = 0, age = 0, heard = null;
+  // «ms»: lo que ha tardado el último fotograma
+  function frame(ms) {
+    if (lite || ms > 500 || document.hidden) return;        // los parones sueltos (cambiar de app) no cuentan
+    age += ms; avg += (Math.min(ms, 120) - avg) * 0.05;
+    if (age < 1500) return;                                 // el arranque tampoco
+    slow = avg > 36 ? slow + ms : 0;
+    if (slow > 2000) { lite = true; if (heard) heard(); }
+  }
+  return { frame, onLite: (fn) => { heard = fn; }, get lite() { return lite; } };
+})();
 
 // ===== Motor del partido (sin DOM): rotaciones 5-1, fases de juego y movimiento =====
 function createMatch(cfg) {
@@ -4970,12 +4987,24 @@ const Sprites = (() => {
     return { c, ax, ay };
   }
 
-  function get(look, kit, num, pose, view, flip, scale, time = 0) {
+  // Fabricar un muñeco cuesta. En pleno partido («lazy») solo se hacen dos por fotograma; mientras llega su turno
+  // vale el mismo muñeco en el tamaño de al lado, que se lleva dos o tres puntos. Así no hay tirones
+  let made = 0;
+  const tick = () => { made = 0; };
+  function get(look, kit, num, pose, view, flip, scale, time = 0, lazy = false) {
     const s = Math.max(0.5, Math.round(scale * 20) / 20);
     const frame = kit.anim ? Math.floor(time * 8) % 8 : 0;
-    const key = `${look.skin}${look.hair}${look.style}${look.band ? 1 : 0}${look.coach ? 'P' : ''}${look.leg || ''}|${kit.jersey}${kit.trim}${kit.id || ''}|${frame}|${num}|${pose}|${view}|${flip ? 1 : 0}|${s}`;
+    const base = `${look.skin}${look.hair}${look.style}${look.band ? 1 : 0}${look.coach ? 'P' : ''}${look.leg || ''}|${kit.jersey}${kit.trim}${kit.id || ''}|${frame}|${num}|${pose}|${view}|${flip ? 1 : 0}|`;
+    const key = base + s;
     let v = cache.get(key);
     if (!v) {
+      if (lazy && made >= 2) {
+        for (const d of [1, -1, 2, -2]) {
+          const near = cache.get(base + Math.round(s * 20 + d) / 20);
+          if (near) return near;
+        }
+      }
+      made++;
       if (cache.size > 2500) cache.clear();
       v = build(look, kit, num, pose, view, flip, s, frame);
       cache.set(key, v);
@@ -4983,7 +5012,7 @@ const Sprites = (() => {
     return v;
   }
   const kit = (jersey, trim, shorts, shoe = '#f4f2ee', ink = '#ffffff') => ({ jersey, trim, shorts, shoe, ink });
-  return { get, kit, mix, POSES };
+  return { get, tick, kit, mix, POSES };
 })();
 
 // ===== Arte de las cartas: camisetas de selección, poses de las especiales y balón =====
@@ -5443,7 +5472,7 @@ const Spark = (() => {
   };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const many = (n) => Math.ceil(n * (calm ? 0.3 : 1));
+  const many = (n) => Math.ceil(n * (calm ? 0.3 : Perf.lite ? 0.45 : 1));
 
   function init(canvas) { cv = canvas; g = cv.getContext('2d'); }
   // La estela que llevas puesta tiñe tus golpes: chispas, cometa y formas
@@ -5464,7 +5493,7 @@ const Spark = (() => {
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
   }
-  function add(q) { if (parts.length < 900) parts.push({ grav: 0, drag: 1.6, rot: 0, vr: 0, type: 'px', ...q, max: q.life }); }
+  function add(q) { if (parts.length < (Perf.lite ? 320 : 900)) parts.push({ grav: 0, drag: 1.6, rot: 0, vr: 0, type: 'px', ...q, max: q.life }); }
   function burst(x, y, pal, n, v0, v1, o = {}) {
     for (let i = 0; i < many(n); i++) {
       const a = Math.random() * 6.2832, v = rnd(v0, v1);
@@ -6864,18 +6893,20 @@ const Scene = (() => {
     const scale = pr.s * (Cam.f / 720) * (role === 'CEN' ? 1.06 : role === 'LIB' ? 0.93 : 1) * (p.card.look.leg ? 1.1 : 1);
     const kit = role === 'LIB' ? kits[p.team].lib : kits[p.team].main;
     const flip = pose === 'dive' ? p.mx < 0 : pose.startsWith('run') ? p.mx < -0.05 : false;
-    const sp = Sprites.get(p.card.look, kit, p.card.num, pose, p.team === 0 ? 'back' : 'front', flip, scale, M.real);
+    const sp = Sprites.get(p.card.look, kit, p.card.num, pose, p.team === 0 ? 'back' : 'front', flip, scale, M.real, true);
     ellipse(g, floor.x, floor.y, 9 * scale * (1 - p.z * 0.25), 3 * scale * (1 - p.z * 0.25), 'rgba(20,6,30,.36)');
     const legend = Legends.of(p.card);
     if (legend) Legends.aura(g, legend, floor.x, floor.y, scale, M.real, p.z, idx);
     if (p.mind) mindGround(g, p, floor.x, floor.y, scale, M.real);
-    // Reflejo en el parqué
-    g.save();
-    g.globalAlpha = 0.13;
-    g.translate(Math.round(pr.x - sp.ax), Math.round(floor.y + p.z * Cam.f / Cam.D * 0.5));
-    g.scale(1, -0.7);
-    g.drawImage(sp.c, 0, -sp.ay);
-    g.restore();
+    // Reflejo en el parqué (un adorno: en modo ligero no se pinta)
+    if (!Perf.lite) {
+      g.save();
+      g.globalAlpha = 0.13;
+      g.translate(Math.round(pr.x - sp.ax), Math.round(floor.y + p.z * Cam.f / Cam.D * 0.5));
+      g.scale(1, -0.7);
+      g.drawImage(sp.c, 0, -sp.ay);
+      g.restore();
+    }
     const bob = pose === 'ready' && Math.floor(M.real * 3.2 + idx * 0.7) % 2 ? 1 : 0;
     const sx = Math.round(pr.x - sp.ax), sy = Math.round(pr.y - sp.ay + bob);
     if (p.mind) {
@@ -7109,6 +7140,7 @@ const Scene = (() => {
 
   function draw(g, M, dt) {
     g.imageSmoothingEnabled = false;
+    Sprites.tick();
     g.save();
     g.fillStyle = '#0b0714'; g.fillRect(0, 0, Cam.W, Cam.H);
     if (shake > 0.2) { g.translate(Math.round((Math.random() - 0.5) * shake), Math.round((Math.random() - 0.5) * shake)); shake *= Math.pow(0.002, dt); }
@@ -7930,43 +7962,56 @@ const Arena = (() => {
     return camera(at, lerp(a.f, b.f, u), lerp(a.cx, b.cx, u), lerp(tapeOf(a), tapeOf(b), u));
   }
 
-  // ----- El suelo y la valla del fondo, punto a punto, en un lienzo de «q» píxeles de pantalla por punto -----
-  const GRAIN = Float32Array.from({ length: 4096 }, (_, i) => ((Math.sin(i * 127.1) * 43758.5453) % 1) * 0.022);
-  const cover = (u, c, w, foot) => Math.max(0, Math.min(u + foot / 2, c + w / 2) - Math.max(u - foot / 2, c - w / 2)) / foot;
-  function floor(W, H, v, q) {
-    const w = Math.ceil(W / q), h = Math.ceil(H / q), cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    const g = cv.getContext('2d', { willReadFrequently: true }), img = g.createImageData(w, h), px = img.data;
-    const wall = v.hy + (v.h * v.f) / (v.d + BOARDS), pool = GEARZ - HOME.d;
-    for (let j = Math.max(0, Math.floor(wall / q)); j < h; j++) {
-      const sy = (j + 0.5) * q;
-      if (sy <= v.hy + 1) continue;
-      const z = (v.h * v.f) / (sy - v.hy), depth = z - v.d, fx = (q * z) / v.f, fz = (q * z * z) / (v.h * v.f);
-      const dim = clamp((sy / H - 0.54) / 0.46), alpha = 255 * clamp((H - sy) / 70);
-      let across = 0;
-      for (const c of [-END, -ATTACK, 0, ATTACK, END]) across = Math.max(across, cover(depth, c, Math.max(c ? LINEW : LINEW * 1.5, fz * (c ? 0.8 : 1.3)), fz));
-      for (let i = 0; i < w; i++) {
-        const x = (((i + 0.5) * q - v.cx) * z) / v.f, ax = Math.abs(x), inside = ax < HALF && Math.abs(depth) < END;
-        let line = Math.abs(depth) < END + 0.05 ? cover(ax, HALF, Math.max(LINEW, fx * 0.9), fx) : 0;
-        if (ax < HALF + LINEW / 2) line = Math.max(line, across);
-        const lamp = Math.max(0, 1 - (x / 7.5) ** 2 - ((depth + 2.5) / 11) ** 2);
-        const spot = Math.max(0, 1 - (x / 1.4) ** 2 - ((depth - pool) / 1.5) ** 2);
-        let k = (0.5 + 0.62 * lamp + 0.16 * spot) * (1 - 0.66 * dim) + GRAIN[(j * 67 + i) & 4095];
-        if (inside && fx < 0.07 && (((x % 0.16) + 0.16) % 0.16) < Math.max(fx, 0.01)) k *= 0.93;      // las tablas
-        const base = inside ? COURT : FREE, lit = (0.7 + 0.32 * lamp) * (1 - 0.38 * dim), t = Math.min(1, line), at = (j * w + i) * 4;
-        for (let c = 0; c < 3; c++) px[at + c] = base[c] * k * (1 - t) + WHITE[c] * lit * t;
-        px[at + 3] = alpha;
-      }
+  // ----- El suelo y la valla del fondo, con formas sueltas y tres degradados: así cuesta muy poco en un móvil flojo -----
+  const paintColour = (c, k = 1) => `rgb(${c.map((n) => Math.min(255, Math.round(n * k))).join(',')})`;
+  function floor(g, v, W, H, pad = 0) {
+    const s = (depth) => v.f / (v.d + depth), Y = (depth) => v.hy + v.h * s(depth), X = (x, depth) => v.cx + x * s(depth);
+    const wall = Y(BOARDS), left = -pad, wide = W + pad * 2, bottom = H + pad;
+    const near = (v.h * v.f) / (bottom - v.hy) - v.d - 0.1, back = Math.max(-END, near);   // lo más cercano que asoma
+    const quad = (x0, d0, w0, x1, d1, w1) => {
+      g.moveTo(X(x0, d0) - w0, Y(d0)); g.lineTo(X(x0, d0) + w0, Y(d0)); g.lineTo(X(x1, d1) + w1, Y(d1)); g.lineTo(X(x1, d1) - w1, Y(d1)); g.closePath();
+    };
+    g.fillStyle = paintColour(FREE, 1.1); g.fillRect(left, wall, wide, bottom - wall);
+    g.fillStyle = paintColour(COURT, 1.1); g.beginPath(); quad(0, back, HALF * s(back), 0, END, HALF * s(END)); g.fill();
+    // Las tablas, solo hasta donde se distinguen unas de otras
+    const plank = Math.min(END, (0.16 * v.f) / 3 - v.d);
+    if (plank > back) {
+      g.strokeStyle = 'rgba(40,8,8,.1)'; g.lineWidth = 1; g.beginPath();
+      for (let x = -HALF + 0.16; x < HALF - 0.05; x += 0.16) { g.moveTo(X(x, back), Y(back)); g.lineTo(X(x, plank), Y(plank)); }
+      g.stroke();
     }
-    g.putImageData(img, 0, 0);
+    // Las líneas, nunca más finas que un punto
+    g.fillStyle = paintColour(WHITE); g.beginPath();
+    for (const c of [-END, -ATTACK, 0, ATTACK, END]) {
+      if (c < near) continue;
+      const w = c ? LINEW : LINEW * 1.5, t = Math.max(1.1, Y(c - w / 2) - Y(c + w / 2)), reach = (HALF + LINEW / 2) * s(c);
+      g.rect(v.cx - reach, Y(c) - t / 2, reach * 2, t);
+    }
+    g.fill(); g.beginPath();
+    for (const side of [-HALF, HALF]) quad(side, back, Math.max(1.1, LINEW * s(back)) / 2, side, END, Math.max(1.1, LINEW * s(END)) / 2);
+    g.fill();
+    // La luz: más viva bajo los focos, y hacia el borde de abajo se va a negro
+    const span = bottom - wall, at = (y) => clamp((y - wall) / span);
+    const fall = g.createLinearGradient(0, wall, 0, bottom);
+    const stops = [[0, 0.5], [at(Y(3)), 0.16], [at(Y(-2.5)), 0.02], [at(H * 0.54), 0.08], [at(H * 0.77), 0.42], [at(H - 70), 0.62], [at(H), 1], [1, 1]];
+    let last = 0;
+    for (const [o, a] of stops) { last = Math.max(last, o); fall.addColorStop(last, `rgba(7,4,14,${a})`); }
+    g.fillStyle = fall; g.fillRect(left, wall, wide, span);
+    const sides = g.createLinearGradient(left, 0, left + wide, 0);
+    for (const [o, a] of [[0, 0.24], [0.3, 0], [0.7, 0], [1, 0.24]]) sides.addColorStop(o, `rgba(7,4,14,${a})`);
+    g.fillStyle = sides; g.fillRect(left, wall, wide, span);
+    // Un charco de luz cálida donde se deja el material
+    const pool = GEARZ - HOME.d, rx = 1.5 * s(pool), ry = Math.max(4, Y(pool - 1) - Y(pool));
+    g.save(); g.translate(v.cx, Y(pool)); g.scale(rx, ry);
+    const warm = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    warm.addColorStop(0, 'rgba(255,190,130,.16)'); warm.addColorStop(1, 'rgba(255,190,130,0)');
+    g.fillStyle = warm; g.fillRect(-1, -1, 2, 2); g.restore();
     // La valla publicitaria del fondo, a 4 m de la línea
-    g.scale(1 / q, 1 / q);
-    const top = project(v, 0, 0.95, BOARDS)[1], s = v.f / (v.d + BOARDS);
-    g.fillStyle = '#1e1840'; g.fillRect(0, top, W, wall - top + 1);
-    g.fillStyle = '#564a8a'; g.fillRect(0, top, W, Math.max(1, q));
+    const top = Y(BOARDS) - 0.95 * s(BOARDS), m = s(BOARDS);
+    g.fillStyle = '#1e1840'; g.fillRect(left, top, wide, wall - top + 1);
+    g.fillStyle = '#564a8a'; g.fillRect(left, top, wide, 1.5);
     g.fillStyle = '#342c60';
-    for (let x = v.cx % (2 * s); x < W; x += 2 * s) g.fillRect(x, top + 3, Math.max(1, q * 0.7), wall - top - 5);
-    return cv;
+    for (let x = v.cx % (2 * m) - 2 * m * Math.ceil(pad / (2 * m)); x < W + pad; x += 2 * m) g.fillRect(x, top + 3, 1, wall - top - 5);
   }
 
   // ----- La red: postes, cables, malla, cinta, bandas y antenas. «wave» la sacude cuando pasa el balón -----
@@ -8140,25 +8185,28 @@ const Arena = (() => {
 
   // ----- Los dos focos, su luz y el polvo que flota en ella -----
   const MOTES = Array.from({ length: 56 }, (_, i) => ({ x: (i * 0.618) % 1, y: (i * 0.373 + 0.11) % 1, v: 0.6 + ((i * 7) % 10) / 10, ph: i * 2.39 }));
-  function lamps(g, v, t, alpha) {
+  function lamps(g, v, t, alpha, { fixed = true, dust = true } = {}) {
     if (alpha <= 0) return;
-    const s = v.f / v.d, glow = (0.86 + 0.14 * Math.sin(t * 1.3)) * alpha;
-    g.save(); g.globalAlpha = alpha;
+    const s = v.f / v.d;
+    g.save();
     for (const dir of [-1, 1]) {
       const [lx, ly] = project(v, dir * 3.3, 5.1, 0), [bx, by] = project(v, dir * 0.9, 0, -6);
-      const beam = g.createLinearGradient(lx, ly, bx, by);
-      beam.addColorStop(0, `rgba(255,214,150,${0.11 * glow})`); beam.addColorStop(1, 'rgba(255,214,150,0)');
-      g.globalAlpha = 1; g.fillStyle = beam;
-      for (const wide of [1.5, 1, 0.55]) { g.beginPath(); g.moveTo(lx - 0.18 * s * wide, ly); g.lineTo(lx + 0.18 * s * wide, ly); g.lineTo(bx + 1.8 * s * wide, by); g.lineTo(bx - 1.8 * s * wide, by); g.fill(); }
+      if (fixed) {
+        const beam = g.createLinearGradient(lx, ly, bx, by);
+        beam.addColorStop(0, `rgba(255,214,150,${0.1 * alpha})`); beam.addColorStop(1, 'rgba(255,214,150,0)');
+        g.globalAlpha = 1; g.fillStyle = beam;
+        for (const wide of [1.5, 1, 0.55]) { g.beginPath(); g.moveTo(lx - 0.18 * s * wide, ly); g.lineTo(lx + 0.18 * s * wide, ly); g.lineTo(bx + 1.8 * s * wide, by); g.lineTo(bx - 1.8 * s * wide, by); g.fill(); }
+        g.globalAlpha = alpha; g.fillStyle = '#1a0e22'; g.fillRect(lx - 0.3 * s - 1, ly - 0.17 * s - 1, 0.6 * s + 2, 0.17 * s + 2);
+        g.fillStyle = '#463e62'; g.fillRect(lx - 0.3 * s, ly - 0.17 * s, 0.6 * s, 0.17 * s);
+        g.fillStyle = '#fff4c8'; g.fillRect(lx - 0.2 * s, ly + 1, 0.4 * s, Math.max(2, 0.05 * s));
+      }
+      if (!dust) continue;
       g.fillStyle = '#ffdf9c';
       for (let i = dir > 0 ? 1 : 0; i < MOTES.length; i += 2) {
         const m = MOTES[i], u = (((m.y - (t * m.v * 0.022)) % 1) + 1) % 1;
         const x = lx + (bx - lx) * u + (m.x - 0.5) * 2 * (0.18 + 1.5 * u) * s + Math.sin(t * 0.4 + m.ph) * 3;
         g.globalAlpha = alpha * (1 - u) * (0.3 + 0.4 * (0.5 + 0.5 * Math.sin(t * 1.7 + m.ph * 3))); g.fillRect(x, ly + (by - ly) * u, 1.5, 1.5);
       }
-      g.globalAlpha = alpha; g.fillStyle = '#1a0e22'; g.fillRect(lx - 0.3 * s - 1, ly - 0.17 * s - 1, 0.6 * s + 2, 0.17 * s + 2);
-      g.fillStyle = '#463e62'; g.fillRect(lx - 0.3 * s, ly - 0.17 * s, 0.6 * s, 0.17 * s);
-      g.fillStyle = '#fff4c8'; g.fillRect(lx - 0.2 * s, ly + 1, 0.4 * s, Math.max(2, 0.05 * s));
     }
     g.restore();
   }
@@ -8179,19 +8227,12 @@ const Arena = (() => {
   }
 
   // ----- La pista entera vista desde una cámara: suelo, material, red y focos. Se usa igual en el saque, en el vuelo y en
-  // la portada. El suelo tiene puntos de «q» píxeles; «pad» deja margen para las sacudidas y «keep» guarda el suelo -----
-  let kept = null;
-  function draw(g, view, W, H, { q, skin, time, pad = 0, keep = false, lights = 1, mesh = true, kit = 1 }) {
-    const key = keep && [W, H, q, view.d, view.h, view.f, view.hy].join();
-    let ground = keep && kept && kept.key === key ? kept.img : null;
-    if (!ground) {
-      ground = floor(W + pad * 2, H + pad, { ...view, cx: view.cx + pad }, q);
-      if (keep) kept = { key, img: ground };
-    }
-    g.save(); g.imageSmoothingEnabled = false; g.drawImage(ground, -pad, 0, ground.width * q, ground.height * q); g.restore();
+  // la portada. «pad» deja margen para las sacudidas; el polvo de los focos se pinta aparte -----
+  function draw(g, view, W, H, { skin, pad = 0, lights = 1, mesh = true, kit = 1 }) {
+    floor(g, view, W, H, pad);
     gear(g, view, skin, kit);
     if (mesh) net(g, view, null, W);
-    lamps(g, view, time, lights);
+    lamps(g, view, 0, lights, { dust: false });
   }
 
   return { HOME, SERVE, camera, project, tapeOf, scaleFor, homeView, serveView, mix, floor, net, gear, centred, lamps, draw };
@@ -8206,19 +8247,33 @@ const Home = (() => {
   const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
   let live = null;
 
-  const look = (me, view, lights, kit = 1) => ({ q: me.q, skin: Meta.equipped('ball').skin, time: me.t, lights, kit });
+  const look = (me, view, lights, kit = 1) => ({ skin: Meta.equipped('ball').skin, lights, kit });
+  // Todo lo quieto, de una vez
   function paint(me) {
     const g = me.cv.getContext('2d');
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, me.cv.width, me.cv.height);
-    g.drawImage(me.still, 0, 0);
-    g.setTransform(me.ratio, 0, 0, me.ratio, 0, 0);
-    Arena.lamps(g, me.view, me.t, 1);
+    resolution(me, me.ratio);
+    g.setTransform(me.ratio, 0, 0, me.ratio, 0, 0); g.clearRect(0, 0, me.W, me.H);
+    Arena.draw(g, me.view, me.W, me.H, look(me, me.view, 1));
+    me.cv.style.filter = '';
+  }
+  // Lo único que se mueve: el polvo de los focos, en un lienzo de un píxel por punto que solo tapa esa zona
+  function dust(me) {
+    const g = me.air.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, me.air.width, me.air.height);
+    g.setTransform(1, 0, 0, 1, 0, -me.airTop);
+    Arena.lamps(g, me.view, me.t, 1, { fixed: false });
   }
   // Un fotograma del vuelo de la cámara
+  function resolution(me, ratio) {
+    const w = Math.round(me.W * ratio), h = Math.round(me.H * ratio);
+    if (me.cv.width !== w || me.cv.height !== h) { me.cv.width = w; me.cv.height = h; }
+  }
   function flight(me, u) {
     me.fly.u = u;
     const e = ease(u), view = Arena.mix(me.fly.from, me.view, e), g = me.cv.getContext('2d');
-    g.setTransform(me.ratio, 0, 0, me.ratio, 0, 0); g.clearRect(0, 0, me.W, me.H);
+    const ratio = Math.min(me.ratio, me.fly.slow ? 1 : 1.5);
+    resolution(me, ratio);
+    g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, me.W, me.H);
     Arena.draw(g, view, me.W, me.H, look(me, view, 1, clamp((u - 0.5) / 0.45)));      // el material aparece al llegar
     me.fly.step(e, Arena.tapeOf(view));
   }
@@ -8228,6 +8283,8 @@ const Home = (() => {
     // Posiciones de maquetación (offsetTop): no cuentan las transformaciones de la entrada,
     // así se puede recolocar en cualquier momento sin que salga descuadrado
     const at = (n) => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    const air = document.createElement('canvas');
+    air.className = 'court'; cv.after(air);
     // Dónde cae, dentro de la pantalla, la cinta de la red y el borde de arriba del botón de jugar
     const measure = () => {
       const base = at(screen);
@@ -8237,38 +8294,40 @@ const Home = (() => {
     const actions = title.querySelector('.actions');
     // La columna de botones, tan ancha como la red de antena a antena: queda todo centrado bajo ella
     const column = (S) => { actions.style.width = clamp(Math.round((9 * PPM + 2) * S), 280, 360) + 'px'; };
-    const me = { cv, view: null, still: null, fly: null, t: 0, W: 0, H: 0, ratio: 1, q: 1.5 };
+    const me = { cv, air, airTop: 0, view: null, fly: null, t: 0, W: 0, H: 0, ratio: 1 };
     me.layout = () => {
       const wide = screen.clientWidth || 390, ideal = Arena.scaleFor(wide);
       const NEED = 170;      // de la cinta al botón, en píxeles de escala 1
       const fit = () => {
         let height = Math.round(NEED * ideal - 44);
-        stage.style.height = height + 'px'; lockup.relayout();
+        stage.style.height = height + 'px'; lockup.relayout(false);
         for (let i = 0; i < 3; i++) {
           const m = measure(), extra = over();
           height = Math.max(0, Math.round(extra > 1 ? height - extra : height + NEED * ideal - (m.button - m.tape)));
-          stage.style.height = height + 'px'; lockup.relayout();
+          stage.style.height = height + 'px'; lockup.relayout(false);
         }
         const m = measure();
         return { m, S: clamp((m.button - m.tape) / NEED, 0.95, ideal) };
       };
       column(ideal); column(fit().S);
       const { m, S } = fit();
+      lockup.relayout();
       me.W = wide; me.H = screen.clientHeight || 700; me.ratio = Math.min(2, window.devicePixelRatio || 1);      // como la intro
       cv.width = Math.round(me.W * me.ratio); cv.height = Math.round(me.H * me.ratio);
       cv.style.width = me.W + 'px'; cv.style.height = me.H + 'px';
       cv.style.left = screen.getBoundingClientRect().left - title.getBoundingClientRect().left + 'px'; cv.style.top = at(screen) - at(title) + 'px';
       const flat = Arena.homeView(me.W / 2, m.tape, PPM * S);
       // El material, justo en medio entre el pie de la red (la línea central) y el botón de jugar
-      me.view = Arena.centred(flat, Meta.equipped('ball').skin, Arena.project(flat, 0, 0, 0)[1], m.button); me.q = S;
-      me.still = document.createElement('canvas'); me.still.width = cv.width; me.still.height = cv.height;
-      const g = me.still.getContext('2d'); g.setTransform(me.ratio, 0, 0, me.ratio, 0, 0);
-      Arena.draw(g, me.view, me.W, me.H, look(me, me.view, 0));
+      me.view = Arena.centred(flat, Meta.equipped('ball').skin, Arena.project(flat, 0, 0, 0)[1], m.button);
+      me.airTop = Math.max(0, Math.round(Arena.project(me.view, 0, 5.1, 0)[1]) - 6);
+      air.width = Math.round(me.W); air.height = Math.max(1, Math.round(m.tape + 60 - me.airTop));
+      air.style.width = me.W + 'px'; air.style.height = air.height + 'px';
+      air.style.left = cv.style.left; air.style.top = parseFloat(cv.style.top) + me.airTop + 'px';
       if (me.fly) flight(me, me.fly.u || 0); else paint(me);
     };
     live = me;
     me.layout();
-    if (document.fonts) document.fonts.load('22px "Spiker Pixel"').then(() => { if (cv.isConnected) me.layout(); });
+    if (document.fonts && !document.fonts.check('22px "Spiker Pixel"')) document.fonts.load('22px "Spiker Pixel"').then(() => { if (cv.isConnected) me.layout(); });
     if (calm) return;
     let born = null, last = 0;
     const tick = (now) => {
@@ -8278,9 +8337,12 @@ const Home = (() => {
       if (me.fly) {
         if (me.fly.from0 === undefined) me.fly.from0 = now;
         const u = clamp((now - me.fly.from0) / me.fly.ms);
+        // Dos fotogramas seguidos de más de 45 ms: este móvil necesita pintar menos
+        if (me.fly.prev && now - me.fly.prev > 45 && ++me.fly.late > 1) me.fly.slow = true;
+        me.fly.prev = now;
         flight(me, u);
         if (u >= 1) { me.fly = null; paint(me); }
-      } else if (now - last > 80) { last = now; paint(me); }
+      } else if (now - last > 100) { last = now; dust(me); }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -8288,7 +8350,8 @@ const Home = (() => {
   // Vuelo desde la cámara del saque (pantalla de W × H) hasta la de la portada; «step(avance, alturaDeLaCinta)» mueve lo que va pegado a la red
   function fly(W, H, ms, step) {
     if (!live || calm) return;
-    live.fly = { from: Arena.serveView(W, H), ms, step };
+    live.fly = { from: Arena.serveView(W, H), ms, step, late: 0, slow: Perf.lite };
+    live.air.getContext('2d').clearRect(0, 0, live.air.width, live.air.height);
     flight(live, 0);
   }
   window.addEventListener('resize', () => { if (live && live.cv.isConnected) live.layout(); });
@@ -9636,8 +9699,20 @@ const Lockup = (() => {
     g.drawImage(L.back, 0, 0, cv.width, cv.height); g.drawImage(L.front, 0, 0, cv.width, cv.height);
     const room = 8 * k, glow = document.createElement('canvas');
     glow.width = cv.width + room * 2; glow.height = cv.height + room * 2;
+    // El halo: la silueta en naranja, muy reducida y vuelta a ampliar. «shadowBlur» tardaba demasiado en móviles flojos
+    const small = (src, w, h, draw) => {
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h));
+      const s = c.getContext('2d'); s.imageSmoothingEnabled = true;
+      if (draw) draw(s, c); else s.drawImage(src, 0, 0, c.width, c.height);
+      return c;
+    };
+    let halo = small(null, glow.width / (1.6 * k), glow.height / (1.6 * k), (s) => {
+      s.drawImage(cv, room / (1.6 * k), room / (1.6 * k), cv.width / (1.6 * k), cv.height / (1.6 * k));
+      s.globalCompositeOperation = 'source-in'; s.fillStyle = '#ff9228'; s.fillRect(0, 0, s.canvas.width, s.canvas.height);
+    });
+    halo = small(halo, halo.width / 2, halo.height / 2);
     const q = glow.getContext('2d');
-    q.shadowColor = 'rgba(255,146,40,.5)'; q.shadowBlur = 5 * k; q.drawImage(cv, room, room);
+    q.imageSmoothingEnabled = true; q.globalAlpha = 0.62; q.drawImage(halo, 0, 0, glow.width, glow.height); q.globalAlpha = 1;
     const lit = document.createElement('canvas'); lit.width = cv.width; lit.height = cv.height;
     const out = { L, cv, glow, room, lit };
     if (!document.fonts || document.fonts.check('22px "Spiker Pixel"')) cache[key] = out;
@@ -9786,6 +9861,10 @@ const Lockup = (() => {
     const gr = g.createRadialGradient(W / 2, y, 0, W / 2, y, Math.max(W, H * 0.6) * 0.85);
     gr.addColorStop(0, 'rgba(108,60,156,.4)'); gr.addColorStop(0.5, 'rgba(56,28,92,.18)'); gr.addColorStop(1, 'rgba(7,4,14,0)');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if (time !== null) dust(g, W, H, time);
+  }
+  // Las motas que suben por la pantalla
+  function dust(g, W, H, time) {
     g.fillStyle = '#ffdf9c';
     for (let i = 0; i < 16; i++) {
       const u = (time * (0.012 + (i % 4) * 0.004) + i * 0.173) % 1, x = ((i * 0.618) % 1) * W + Math.sin(time * 0.3 + i) * 10;
@@ -9830,13 +9909,13 @@ const Lockup = (() => {
     requestAnimationFrame(tick);
     const out = {
       m, tape: y, width: m.width,
-      relayout: () => { layout(); paint(shown); out.m = m; out.tape = y; out.width = m.width; },
+      relayout: (show = true) => { layout(); if (show) paint(shown); out.m = m; out.tape = y; out.width = m.width; },
       fadeNet: (ms) => { if (ms > 0) fade = { from: null, ms }; else { mesh = 0; paint(shown); } },
     };
     return out;
   }
 
-  return { measure, draw, net, backdrop, sweepAt, mount };
+  return { measure, draw, net, backdrop, dust, sweepAt, mount };
 })();
 
 // ===== Intro: un balón, la red y tu saque en rosca. Al cruzarla aparece el nombre =====
@@ -9991,13 +10070,41 @@ const Intro = (() => {
     g.fillStyle = color; g.fillText(text, x, y);
     g.globalAlpha = 1;
   }
-  // La pista detrás del saque: la misma de la portada (src/arena.js), vista desde más atrás
-  function court() {
+  // La pista detrás del saque: la misma de la portada (src/arena.js), vista desde más atrás. Se pinta una vez
+  // por tamaño de pantalla (con margen para las sacudidas) y en cada fotograma solo se copia
+  const PAD = 16, stages = {};
+  function court(mesh) {
     if (W < 60 || H < 60) return;                      // lienzo aún sin medidas
-    Arena.draw(g, Arena.serveView(W, H), W, H, { q: Arena.scaleFor(W), skin: Meta.equipped('ball').skin, time: clock, pad: 16, keep: true, mesh: false, kit: 0 });
+    const key = [W, H, dpr, mesh].join(), slot = mesh ? 'net' : 'bare';
+    let s = stages[slot];
+    if (!s || s.key !== key) {
+      const c = document.createElement('canvas');
+      c.width = Math.round((W + PAD * 2) * dpr); c.height = Math.round((H + PAD) * dpr);
+      const q = c.getContext('2d');
+      q.setTransform(dpr, 0, 0, dpr, PAD * dpr, 0);
+      q.fillStyle = '#07040e'; q.fillRect(-PAD, 0, W + PAD * 2, H + PAD);
+      Lockup.backdrop(q, W, H, H * 0.3, null);          // el mismo fondo que la portada
+      Arena.draw(q, Arena.serveView(W, H), W, H, { pad: PAD, mesh, kit: 0 });
+      s = stages[slot] = { key, c };
+    }
+    g.drawImage(s.c, -PAD, 0, W + PAD * 2, H + PAD);
+    Lockup.dust(g, W, H, clock);
+    Arena.lamps(g, Arena.serveView(W, H), clock, 1, { fixed: false });
   }
-  // La red va aparte: el balón pasa primero por delante de ella y luego por detrás
+  // La red va aparte mientras vuela el balón: pasa primero por delante de ella y luego por detrás
   const netting = (wave) => Arena.net(g, Arena.serveView(W, H), wave, W);
+  // Resplandores del balón, dibujados una vez
+  const aura = (inner, from, to) => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const q = c.getContext('2d'), gr = q.createRadialGradient(64, 64, 64 * inner, 64, 64, 64);
+    gr.addColorStop(0, from); gr.addColorStop(1, to);
+    q.fillStyle = gr; q.fillRect(0, 0, 128, 128);
+    return c;
+  };
+  let warm = null, heat = null;
+  function glowAt(c, x, y, r, alpha) {
+    g.save(); g.globalAlpha = alpha; g.drawImage(c, x - r, y - r, r * 2, r * 2); g.restore();
+  }
   // Rastro de fuego: tres trazos superpuestos, del rojo ancho al blanco fino
   function streak() {
     if (trail.length < 2) return;
@@ -10059,13 +10166,9 @@ const Intro = (() => {
     const h = home(), r = (S * h.k) / 2, m = lockup(), y = tapeY();
     const jolt = t - nudge < 0.45 ? Math.sin((t - nudge) * 40) * 9 * (1 - (t - nudge) / 0.45) : 0;
     const bob = Math.sin(t * 2.4) * 5;
-    Lockup.backdrop(g, W, H, H * 0.3, clock);   // el mismo fondo que la portada
-    court();
-    netting(null);
+    court(true);
     g.fillStyle = 'rgba(8,2,16,.6)'; g.beginPath(); g.ellipse(h.x, h.y + r + 24 , r * (0.8 - bob * 0.012), r * 0.17, 0, 0, 6.2832); g.fill();
-    const glow = g.createRadialGradient(h.x, h.y + bob, r * 0.6, h.x, h.y + bob, r * 2.1);
-    glow.addColorStop(0, `rgba(255,190,90,${0.34 + 0.1 * Math.sin(t * 4)})`); glow.addColorStop(1, 'rgba(255,150,60,0)');
-    g.fillStyle = glow; g.fillRect(h.x - r * 2.2, h.y - r * 2.2, r * 4.4, r * 4.4);
+    glowAt(warm || (warm = aura(0.29, 'rgba(255,190,90,1)', 'rgba(255,150,60,0)')), h.x, h.y + bob, r * 2.1, 0.34 + 0.1 * Math.sin(t * 4));
     const pulse = (t * 0.8) % 1;
     g.globalAlpha = (1 - pulse) * 0.6; g.strokeStyle = '#ffd166'; g.lineWidth = 3; g.beginPath(); g.arc(h.x, h.y + bob, r + 4 + pulse * 26, 0, 6.2832); g.stroke(); g.globalAlpha = 1;
     ball(h.x + jolt, h.y + bob, h.k, t * 1.1);
@@ -10128,8 +10231,7 @@ const Intro = (() => {
     // Un empujón de cámara hacia la red mientras vuela
     const zoom = calm ? 1 : 1 + 0.07 * clamp01((t - HIT) / v.fly) * (1 - clamp01(a / 0.3));
     if (zoom !== 1) { g.translate(cx, y); g.scale(zoom, zoom); g.translate(-cx, -y); }
-    Lockup.backdrop(g, W, H, H * 0.3, clock);
-    court();
+    court(false);
     speedLines(t < HIT ? 0 : 1 - clamp01((a + 0.02) / 0.22));
 
     const spin = t * 46, fade = p.phase === 'out' ? 1 - clamp01(p.b / 1.4) : 1;
@@ -10146,9 +10248,7 @@ const Intro = (() => {
       }
       if (fade <= 0) return;
       if (p.phase !== 'out') for (let j = 3; j >= 1; j--) { const s = t - j * 0.026; if (s > HIT) { const q = where(s); ball(q.x, q.y, q.k, spin - j * 1.4, { alpha: 0.34 - j * 0.08 }); } }
-      const heat = g.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, r * 1.9);
-      heat.addColorStop(0, `rgba(255,160,50,${0.55 * fade})`); heat.addColorStop(1, 'rgba(255,60,40,0)');
-      g.fillStyle = heat; g.fillRect(p.x - r * 2, p.y - r * 2, r * 4, r * 4);
+      glowAt(heat || (heat = aura(0.26, 'rgba(255,160,50,1)', 'rgba(255,60,40,0)')), p.x, p.y, r * 1.9, 0.55 * fade);
       const ahead = where(t + 0.016);
       ball(p.x, p.y, p.k, spin, { alpha: fade, stretch: p.phase === 'out' ? 0.08 : 0.24, ang: Math.atan2(ahead.y - p.y, ahead.x - p.x) });
       spinArcs(p.x, p.y, r, fade * (p.phase === 'out' ? 0.4 : 1));
@@ -10428,16 +10528,21 @@ const Walkout = (() => {
     glowC.width = Math.ceil(W / 2); glowC.height = Math.ceil(H / 2);
     game.style.width = W * u2c + 'px'; game.style.height = H * u2c + 'px';
     buildGrade(cssW / u2c, cssH / u2c);
-    // Las capas de dibujo nítido no necesitan más de 2×: a 3× hay más del doble de píxeles
-    ud = Math.min(2, dpr);
+    overlays();
+    Cam.set(W, H);
+    Scene.build(venue);
+    painted = '';
+  }
+  // Las capas de encima (al cambiar de tamaño, y si hay que pasar a modo ligero a mitad de partido sin rehacer la pista)
+  function overlays() {
+    if (!cssW || !cssH) return;
+    // Las capas de dibujo nítido no necesitan más de 2×: a 3× hay más del doble de píxeles. Si el móvil va justo, 1,25×
+    ud = Math.min(Perf.lite ? 1.25 : 2, dpr);
     fxui.width = Math.round(cssW * ud); fxui.height = Math.round(cssH * ud);
     fxui.style.width = cssW + 'px'; fxui.style.height = cssH + 'px';
     Spark.resize(cssW, cssH, ud);
     Intro.resize(cssW, cssH, ud);
     Walkout.resize(cssW, cssH, ud);
-    Cam.set(W, H);
-    Scene.build(venue);
-    painted = '';
   }
   // Viñeta: sombra arriba y abajo y bordes oscurecidos, pintada una sola vez
   function buildGrade(w, h) {
@@ -10453,19 +10558,22 @@ const Walkout = (() => {
   }
   function paint(M, dt) {
     Scene.draw(g, M, dt);
-    Scene.glow(gg, M, glowC.width, glowC.height);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-    g.globalCompositeOperation = 'screen'; g.imageSmoothingEnabled = true;
-    g.drawImage(glowC, 0, 0, game.width, game.height);
+    // El resplandor es lo primero que se quita en un móvil flojo: mezclar en «screen» toda la pantalla cuesta
+    if (!Perf.lite) {
+      Scene.glow(gg, M, glowC.width, glowC.height);
+      g.globalCompositeOperation = 'screen'; g.imageSmoothingEnabled = true;
+      g.drawImage(glowC, 0, 0, game.width, game.height);
+    }
     g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false;
     g.drawImage(gradeC, 0, 0);
   }
   // Solo se redibuja la pista cuando se ve: a tope jugando, a medias en la portada,
   // una sola vez detrás de un menú y nunca bajo la intro o una legendaria
   function scene(M, dt) {
-    if (Walkout.active) { painted = ''; return; }
-    // La intro tapa casi todo: basta pintar una vez el estadio que se asoma detrás del título
-    const menu = Intro.active || (!screenEl.hidden && !screenEl.classList.contains('soft'));
+    // La intro y la portada tapan la pista del todo: ni se pinta (así tampoco se fabrican los muñecos)
+    if (Walkout.active || Intro.active || (!screenEl.hidden && screenEl.classList.contains('home'))) { painted = ''; return; }
+    const menu = !screenEl.hidden && !screenEl.classList.contains('soft');
     if (menu || (inMatch && match && match.paused)) {
       const key = scenes + ':' + venue;
       if (painted !== key) { paint(M, 0); painted = key; }
@@ -10980,6 +11088,7 @@ const Walkout = (() => {
   }
   function loop(ts) {
     soundtrack();
+    if (last) Perf.frame(ts - last);
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
     last = ts;
     let M = match;
@@ -11017,6 +11126,7 @@ const Walkout = (() => {
   Scene.setKits('#c8453c');
   Locker.apply();
   resize();
+  Perf.onLite(() => { document.documentElement.classList.add('lite'); overlays(); });
   if (window.ResizeObserver) new ResizeObserver(() => { const r = stage.getBoundingClientRect(); if (Math.abs(r.width - cssW) > 1 || Math.abs(r.height - cssH) > 1) resize(); }).observe(stage);
   else window.addEventListener('resize', resize);
   demo = makeDemo();
