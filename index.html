@@ -698,6 +698,37 @@ button.pick { background: none; border: 0; padding: 0; min-width: 0; display: fl
   .bk-page .actions button { padding-block: 8px; }
 }
 @keyframes mcroll2 { to { background-position-x: -1920px; } }
+/* ----- Pro League ----- */
+.starstrip.ready { box-shadow: 0 0 16px rgba(255, 205, 70, .65); background: linear-gradient(100deg, rgba(240, 175, 40, .55), rgba(40, 24, 60, .94) 78%); }
+.proview .goal, .cupview .goal { margin: 0; font-size: 12px; line-height: 1.3; text-align: center; color: var(--cream); flex: none; } .proview .goal b, .cupview .goal b { color: var(--gold); }
+.proview .req { margin: 0; flex: none; font-size: 12.5px; text-align: center; padding: 4px 8px; border: 1px dashed var(--gold); border-radius: 8px; color: var(--cream); } .proview .req b { color: var(--gold); margin-left: 4px; } .proview .req.ok { border-style: solid; color: #b9ffd0; border-color: #4fbf7c; }
+.proview .notice { margin: 0; flex: none; }
+.proview .pitch { min-height: 190px; } .proview .pl { cursor: pointer; } .proview .pl.empty .name, .proview .pl.empty small { opacity: .75; }
+.proview .libero { width: 100%; } .libero.empty { --rim: var(--edge); background: var(--panel); border-style: dashed; }
+.proview .actions { gap: 6px; } .proview .actions button.ghost { padding: 7px; font-size: 13px; }
+.cupview { display: flex; flex-direction: column; gap: 10px; }
+.cupview header, .ticketview header { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; text-align: center; } .cupview header h2, .ticketview header h2 { margin: 0; font-size: 20px; color: var(--gold); } .cupview header .kicker { margin: 0; }
+.cupview .back, .ticketview .back { width: 36px; height: 36px; padding: 0; border-radius: 8px; font-size: 24px; line-height: 1; }
+.bracket { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bracket .col { display: flex; flex-direction: column; min-width: 0; } .bracket h3 { margin: 0 0 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; text-align: center; color: var(--muted); }
+.bracket .col > div { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; }
+.bracket .tie { border: 1px solid var(--edge); border-radius: 7px; overflow: hidden; background: var(--panel); } .bracket .tie.now { border-color: var(--gold); box-shadow: 0 0 10px rgba(255, 205, 70, .55); }
+.bracket .tie span { display: flex; align-items: center; gap: 4px; min-height: 30px; padding: 2px 4px; } .bracket .tie span + span { border-top: 1px solid var(--edge); }
+.bracket s { flex: none; width: 4px; align-self: stretch; margin-block: 3px; border-radius: 2px; } .bracket b { font-size: 10.5px; font-weight: 600; line-height: 1.1; min-width: 0; }
+.bracket .mine b { color: var(--gold); } .bracket .won { background: rgba(255, 209, 102, .14); } .bracket .lost { opacity: .4; } .bracket .tbd { justify-content: center; color: var(--muted); }
+.cupview .versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 4px 8px; background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; }
+.cupview .actions { margin: 0 auto; }
+.ticketview { display: flex; flex-direction: column; gap: 10px; }
+.goldticket { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 24px; color: #3a2004; border-radius: 8px; background: linear-gradient(105deg, #ffe9a0, #f2b93c 38%, #fff3c4 52%, #e59f2a); -webkit-mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 9px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+.goldticket b { font-family: var(--title); font-weight: 400; font-size: clamp(13px, 4.4vw, 18px); white-space: nowrap; } .goldticket span { font-size: 12px; font-weight: 600; }
+.ticketview .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .ticketview .two button { padding: 8px; font-size: 13px; font-weight: 700; background: var(--panel-2); border: 1px solid var(--edge); border-radius: 8px; } .ticketview .two button.on { background: var(--gold); color: #2a1405; border-color: #fff0c2; }
+.prizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.prizes .tk { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 5px 4px 6px; border: 2px solid rgba(255, 209, 102, .5); border-radius: 10px; background: linear-gradient(165deg, #4a3270, #1c0f34 78%); color: #fff; line-height: 1.15; text-align: center; }
+.prizes .tk canvas { width: 100%; aspect-ratio: 64 / 60; image-rendering: pixelated; border-radius: 6px; } .prizes .tk.item canvas { aspect-ratio: 72 / 60; }
+.prizes .tk b { font-size: 12px; max-width: 100%; overflow-wrap: anywhere; } .prizes .tk span { font-size: 10.5px; color: var(--muted); }
+.prizes .tk.on { border-color: #fff0c2; box-shadow: 0 0 18px rgba(255, 215, 110, .9); background: linear-gradient(165deg, #7a5a1e, #2a1a10 78%); }
+.ticketitem h2 { color: var(--gold); } .ticketitem span.r3 { color: var(--gold); font-weight: 700; }
+.champs .permaline { align-self: center; margin-top: 8px; }
 </style>
 <div id="wrap">
   <div id="stage">
@@ -904,9 +935,9 @@ const Data = (() => {
   ];
 
   const ROUNDS = [
-    { name: 'Torneo de barrio', team: 'CV La Plaza', ovr: 54, venue: 0, color: '#c8453c' },
-    { name: 'Liga municipal', team: 'Atlético Marjal', ovr: 59, venue: 1, color: '#2f8f5b' },
-    { name: 'Liga universitaria', team: 'Faunos VC', ovr: 65, venue: 2, color: '#7c4fc4' },
+    { name: 'Torneo de barrio', team: 'CV La Plaza', ovr: 56, venue: 0, color: '#c8453c' },
+    { name: 'Liga municipal', team: 'Atlético Marjal', ovr: 62, venue: 1, color: '#2f8f5b' },
+    { name: 'Liga universitaria', team: 'Faunos VC', ovr: 68, venue: 2, color: '#7c4fc4' },
     { name: 'Autonómico', team: 'Salinas VK', ovr: 71, venue: 3, color: '#d9822b' },
     { name: 'Superliga 2', team: 'Halcones CV', ovr: 77, venue: 4, color: '#b8324f' },
     { name: 'Superliga', team: 'Volley Poniente', ovr: 83, venue: 5, color: '#138c8c' },
@@ -2278,43 +2309,46 @@ const Cos = (() => {
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     if (floor) { box(g, 0, h - floor, w, floor, '#4a2e22'); box(g, 0, h - floor, w, 1, '#8a6040'); }
   }
-  function preview(cv, it, t = 0, big = false) {
+  // «bare»: solo el objeto, sin fondo ni suelo (para sacar su sombra)
+  function preview(cv, it, t = 0, big = false, bare = false) {
     const g = cv.getContext('2d'), w = cv.width, h = cv.height, s = it.skin;
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, w, h);
     if (it.cat === 'kit') {
-      backdrop(g, w, h, Math.round(h * 0.14));
+      if (!bare) backdrop(g, w, h, Math.round(h * 0.14));
       const k = kits(s), scale = Math.round(((h - 8) / 46) * 20) / 20, beat = Math.floor(t * 2) % 2;
-      const draw = (x, kit, num, pose, view) => { const sp = Sprites.get(DUMMY, kit, num, pose, view, false, scale, t); box(g, x - 9 * scale, h - 6, 18 * scale, 2, 'rgba(10,2,20,.45)'); g.drawImage(sp.c, Math.round(x - sp.ax), Math.round(h - 5 - sp.ay)); };
+      const draw = (x, kit, num, pose, view) => { const sp = Sprites.get(DUMMY, kit, num, pose, view, false, scale, t); if (!bare) box(g, x - 9 * scale, h - 6, 18 * scale, 2, 'rgba(10,2,20,.45)'); g.drawImage(sp.c, Math.round(x - sp.ax), Math.round(h - 5 - sp.ay)); };
       if (!big) return draw(w / 2, k.main, 10, 'idle', 'front');
       draw(w * 0.22, k.main, 10, beat ? 'ready' : 'idle', 'front');
       draw(w * 0.5, k.main, 7, beat ? 'cheer1' : 'cheer0', 'front');
       return draw(w * 0.78, k.lib, 4, 'ready', 'back');
     }
     if (it.cat === 'ball') {
-      backdrop(g, w, h, Math.round(h * 0.16));
+      if (!bare) backdrop(g, w, h, Math.round(h * 0.16));
       const R = Math.floor(Math.min(w, h) / 2) - 9;
       const bounce = big ? Math.round(Math.abs(Math.sin(t * 2.6)) * -5) : 0;
-      g.fillStyle = 'rgba(10,2,20,.5)'; g.beginPath(); g.ellipse(w / 2, h - 7, R * (0.9 + bounce * 0.02), 3, 0, 0, 6.283); g.fill();
+      if (!bare) { g.fillStyle = 'rgba(10,2,20,.5)'; g.beginPath(); g.ellipse(w / 2, h - 7, R * (0.9 + bounce * 0.02), 3, 0, 0, 6.283); g.fill(); }
       const spr = Art.ballSprite(R, t * 12 + 3, null, s);
       return g.drawImage(spr, Math.round(w / 2 - spr.width / 2), Math.round(h - 8 - spr.height + bounce));
     }
     if (it.cat === 'stand') {
-      backdrop(g, w, h, 0);
-      for (let r = 0; r < 6; r++) for (let x = (r % 2) * 4; x < w; x += 9) { const y = 6 + r * ((h - 26) / 6); box(g, x, y + 2, 5, 5, '#3c2c5c'); box(g, x + 1, y - 1, 3, 3, '#6a5080'); }
+      if (!bare) {
+        backdrop(g, w, h, 0);
+        for (let r = 0; r < 6; r++) for (let x = (r % 2) * 4; x < w; x += 9) { const y = 6 + r * ((h - 26) / 6); box(g, x, y + 2, 5, 5, '#3c2c5c'); box(g, x + 1, y - 1, 3, 3, '#6a5080'); }
+      }
       if (s) drawStand(g, s, w / 2, h - 7, Math.min(w - 6, 170), t, false);
       else for (let i = 0; i < 4; i++) fan(g, Math.round(w / 2 - 34 + i * 19), h - 22, '#6a6488', i, false);
-      return box(g, 0, h - 6, w, 6, '#0f0a22');
+      if (!bare) box(g, 0, h - 6, w, 6, '#0f0a22');
+      return;
     }
     if (it.cat === 'net') {
-      g.drawImage(miniCourt(w, h), 0, 0);
-      box(g, 0, 0, w, h * 0.42, '#1a1032');
+      if (!bare) { g.drawImage(miniCourt(w, h), 0, 0); box(g, 0, 0, w, h * 0.42, '#1a1032'); }
       const k = big ? (w - 16) / 11.4 : h / 3.6;
       const cx = big ? w / 2 : w - 16 - 5.3 * k;
       return Scene.paintNet(g, s, { X: (x) => Math.round(cx + x * k), Y: (z) => Math.round(h - 7 - z * k) }, t, big);
     }
     // Estela: el balón cruza y deja su rastro
-    backdrop(g, w, h, 0);
+    if (!bare) backdrop(g, w, h, 0);
     const path = (u) => [w * (0.1 + u * 0.8), h * 0.76 - Math.sin(u * Math.PI) * h * 0.52];
     const head = big ? (t * 0.7) % 1.25 : 0.82, n = big ? 16 : 11;
     for (let i = 0; i < n; i++) {
@@ -2435,14 +2469,14 @@ function createMatch(cfg) {
   // En saque es la velocidad del juego; en los demás, lo que dura la acción. «cae» es lo que se resta en la final
   const PACE = {
     serve: 0.84,                       // antes 0,68
-    recv: 1.1, free: 1.2, dig: 0.98,   // antes 1,5 · 1,6 · 1,3
+    recv: 1.1, free: 1.2, dig: 0.92,   // antes 1,5 · 1,6 · 1,3
     sup: [0.86, 0.68], save: 0.88,     // antes 1,05→0,78 · 1,05
     set: 1.55, setCae: 0.3,            // antes 2,2 (y 0,5)
     cen: 0.95, spike: 1.2,             // antes 1,2 · 1,6
     wing: 1.55, mid: 1.35, blockCae: 0.3, // antes 2,1 · 1,8 (y 0,5)
   };
   // Ajustes de dificultad del tramo final
-  const K = { rblk: 0.26, def: 0.13, supDig: 0.1, perf: 0.6, tool: 0.35, tw: [0.092, 0.052], utw: 0.73, dig: [0.66, 0.25], rset: 0.25, rfull: 0.46, ...cfg.tune };
+  const K = { rblk: 0.26, def: 0.13, supDig: 0.1, perf: 0.6, tool: 0.35, tw: [0.092, 0.052], utw: 0.73, dig: [0.66, 0.25], rset: 0.34, rfull: 0.54, punch: 8, hit: 0, floor: 0.28, ew: 0.87, ...cfg.tune };
 
   const M = {
     drill: !!cfg.drill,
@@ -2797,7 +2831,7 @@ function createMatch(cfg) {
     const kindF = inc.kind === 'serve' ? 1.05 - (pow - 60) / 220 : inc.kind === 'free' ? 1.3 : inc.soft ? 1.15 : 0.95 - (pow - 65) / 220;
     // Dureza: un remate perdona menos que un balón fácil
     const tired = 1 + Math.max(0, M.touches - 8) * 0.05;
-    const hard = sup ? 1.6 * tired : tired * clamp((inc.kind === 'free' ? 0.75 : inc.soft ? 0.95 : inc.kind === 'serve' ? 1.15 + (inc.power - rec) / 70 : 1.5 + (inc.power - rec) / 55) + Math.max(0, dist - 1.5) * 0.14 + (inc.kind === 'free' ? 0 : L * 0.42), 0.75, 2.7);
+    const hard = sup ? 1.6 * tired : tired * clamp((inc.kind === 'free' ? 0.75 : inc.soft ? 0.95 : inc.kind === 'serve' ? 1.15 + (inc.power - rec) / 70 : 1.5 + (inc.power - rec) / 55) + Math.max(0, dist - 1.5) * 0.14 + (inc.kind === 'free' ? 0 : inc.kind === 'attack' && !inc.soft && !DR ? Math.max(L * 0.42, K.floor) : L * 0.42), 0.75, 2.7);
     let r = 0.102 * (0.8 + rec / 320) * clamp(kindF, 0.68, 1.35) * (1 + mods.circle) * (p.card.trait === 'iman' ? 1.18 : 1);
     r *= 1 - clamp(dist - 2, 0, 3) * 0.06;
     const realW = sup ? lerp(...PACE.sup) : (inc.kind === 'serve' || inc.soft ? PACE.recv : inc.kind === 'free' ? PACE.free : PACE.dig) * (1 - 0.1 * L);
@@ -2813,7 +2847,7 @@ function createMatch(cfg) {
     start.u = clamp(start.u, 0.13, 0.87); start.v = clamp(start.v, asp * 0.36, asp * 0.86);
     M.mini = {
       t0: M.t, ti: M.t + inc.dur * 0.84, start, end, r: clamp(r, 0.064, 0.15),
-      tw: (sup ? lerp(K.tw[0], K.tw[1]) : 0.128 * lerp(1, K.utw) * (inc.strong ? lerp(0.88, 0.72) : 1)) * (1 + mods.window * 0.5) * (0.85 + rec / 400), hard,
+      tw: (sup ? lerp(K.tw[0], K.tw[1]) : 0.128 * lerp(inc.kind === 'attack' && !inc.soft && !DR ? K.ew : 1, K.utw) * (inc.strong ? lerp(0.86, 0.72) : 1)) * (1 + mods.window * 0.5) * (0.85 + rec / 400), hard,
       serve: inc.kind === 'serve', sup, strong: !!inc.strong, accel: sup ? lerp(1.4, 2.3) : 1,
       wob: inc.kind === 'serve' && inc.float ? 0.07 : 0.026, ph: rand() * 6.28, grade: null, tap: null,
       label: inc.label || (sup ? (inc.kind === 'serve' ? '¡Supersaque rival!' : '¡Ataque extra fuerte rival!') : inc.strong ? '¡Ataque fuerte rival!' : inc.kind === 'serve' ? (inc.float ? 'Saque flotante' : 'Saque en salto') : inc.kind === 'free' ? 'Balón fácil' : inc.soft ? 'Toque de bloqueo' : 'Defensa'),
@@ -2958,10 +2992,10 @@ function createMatch(cfg) {
   };
   function aiSet(S) {
     const T = teams[S.team], base = { izq: 4, der: 3, cen: 2.6, pipe: 1.5 };
-    const w = S.options.map((o) => base[o] * Math.pow(stat(T.p[attackerFor(T, o)], 'ata') / 70, 2));
+    const w = S.options.map((o) => base[o] * Math.pow(stat(T.p[attackerFor(T, o)], 'ata') / 70, 2) * (o === T.last ? 0.45 : 1));
     let r = rand() * w.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return S.options[i]; }
-    return S.options[0];
+    for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return (T.last = S.options[i]); }
+    return (T.last = S.options[0]);
   }
   function doSet(S) {
     if (M.set !== S) return;
@@ -3007,13 +3041,17 @@ function createMatch(cfg) {
     const mb = D.p[roles(D).fMB];
     const lvl = D.i === 1 ? L : clamp((stat(mb, 'blo') - 50) / 40, 0, 1);
     let n;
-    if (choice === 'cen') n = rand() < 0.12 + 0.25 * lvl ? 2 : rand() < 0.65 + 0.3 * lvl ? 1 : 0;
+    if (choice === 'cen') n = rand() < 0.28 + 0.35 * lvl ? 2 : rand() < 0.95 ? 1 : 0;
     else if (choice === 'pipe') n = rand() < 0.2 + 0.4 * lvl ? 2 : 1;
     else if (g === '-') n = rand() < 0.4 + 0.35 * lvl ? 3 : 2;
     else if (g === '!') n = rand() < 0.2 + 0.25 * lvl ? 3 : 2;
     else n = rand() < (g === '#' ? 0.22 : 0.5) + 0.4 * lvl ? 2 : 1;
     if (sp.card.trait === 'seda' && n > 1 && rand() < 0.35) n--;
-    if (perfectSet) n = Math.max(0, n - 1); // el bloqueo llega tarde
+    // Colocación perfecta: el bloqueo llega tarde. Al central rival aún le salta uno, pero a destiempo
+    let late = false;
+    if (perfectSet) {
+      if (choice === 'cen' && D.i === 1 && n > 0) { late = true; n = 1; } else n = Math.max(0, n - 1);
+    }
     if (D.i === 0) n = Math.max(1, n); // siempre hay a quién dirigir
     if (DR) n = 0;
     const ax = w.x, out = Math.sign(ax) || 1;
@@ -3021,11 +3059,11 @@ function createMatch(cfg) {
     const side = D.i === 0 ? 0 : isWing(ax) ? (rand() < 0.45 ? out : -out) : rand() < 0.5 ? -1 : 1;
     const lock = Math.max(0.05, dur - 0.24);
     // «lockAt» es el momento justo de saltar: el balón llega a la red cuando están en lo más alto
-    const blk = { side, ax, wing: isWing(ax), t0: M.t, lockAt: M.t + lock, locked: false, timing: null, tend: tendency(p.card), time: dur * 0.92 };
+    const blk = { side, ax, wing: isWing(ax), t0: M.t, lockAt: M.t + lock, locked: false, timing: null, tend: tendency(p.card), time: dur * 0.92, late };
     const blockers = formBlock(D, ax, n, blk.time, side);
     M.atk = { team: T.i, slot, blockers, opt: choice, grade: g, back, block: blk, perfectSet, setQ, tier, potent };
     // El rival salta solo; los tuyos, solo si los haces saltar tú
-    if (D.i !== 0) after(lock, () => { blk.locked = true; hop(D, blockers); });
+    if (D.i !== 0) after(lock + (late ? 0.1 : 0), () => { blk.locked = true; hop(D, blockers); });
     else after(Math.max(lock, dur - 0.03), () => { if (!blk.locked) { blk.locked = true; toast('No has saltado', 'bad'); } });
     M.set = null; M.phase = 'attack';
     if (T.i === 0 && DR && DR.auto) {
@@ -3094,34 +3132,50 @@ function createMatch(cfg) {
   };
 
   // ----- Ataque y bloqueo -----
-  function aiAim(D, blockers, from, blk, sharp) {
-    let lane = 0;
+  // Dónde le pega la máquina: busca el hueco de tu defensa, castiga esquinas, líneas y cortas, y no repite sitio.
+  // «clean»: golpe limpio; si llega forzada, no arriesga tanto hacia las líneas
+  function aiAim(D, blockers, from, blk, sharp, clean = true) {
+    let prefer = 0, seen = false;
     if (blk) {
       const k = Math.sign(blk.ax) || 1;
-      lane = blk.wing ? (rand() < blk.tend ? k : -k) : rand() < blk.tend ? 1 : -1;
-      if (blk.side && rand() < 0.1 + 0.3 * L + 0.2 * X) lane = -blk.side; // ha visto el bloqueo
+      prefer = blk.wing ? (rand() < blk.tend ? k : -k) : rand() < blk.tend ? 1 : -1;
+      // A veces ve el bloqueo y tira por el otro lado
+      seen = !!blk.side && rand() < 0.22 + 0.22 * L + 0.18 * X;
+      if (seen) prefer = -blk.side;
     }
-    const pickX = () => {
-      if (!lane) return U(-4.1, 4.1);
-      if (!blk.wing) return clamp(blk.ax + lane * U(0.6, 3.6), -4.1, 4.1);
-      const k = Math.sign(blk.ax) || 1;
-      return lane === k ? k * U(1.9, 4.2) : k * U(-4.1, 1.1);
-    };
+    const mx = clean ? 4.2 : 3.5, md = clean ? 8.5 : 7.6;
     const cands = [];
-    for (let i = 0; i < 14; i++) cands.push({ x: pickX(), d: U(2, 8.5) });
-    // Casi siempre busca el hueco; cuando le pega de lleno, siempre
-    if (!sharp && rand() > 0.5 + 0.42 * L) return cands[0];
-    let best = cands[0], bs = -1e9;
-    for (const c of cands) {
-      const y = D.sy * c.d;
-      let score = 9;
+    for (let i = 0; i < 12; i++) cands.push({ x: U(-mx, mx), d: U(2, md) });
+    for (const [sx, d] of [[-1, 8.3], [1, 8.3], [-1, 5.2], [1, 5.2], [-0.8, 2.3], [0.8, 2.3], [0, 8.4], [0, 3.2]]) {
+      cands.push({ x: sx * (mx - 0.3) + U(-0.25, 0.25), d: Math.min(md, d) + U(-0.35, 0.15) });
+    }
+    const hole = (c) => {
+      let h = 3;
       for (const s in D.p) {
         const q = D.p[s];
-        if (q.on && !blockers.includes(s)) score = Math.min(score, Math.hypot(q.tx - c.x, q.ty - y));
+        if (q.on && !blockers.includes(s)) h = Math.min(h, Math.hypot(q.tx - c.x, q.ty - D.sy * c.d));
       }
-      if (score > bs) { bs = score; best = c; }
+      return h;
+    };
+    // Los primeros rivales también lo buscan; solo de vez en cuando la tiran donde sale
+    const recent = M.recent || (M.recent = []);
+    let best = cands[0];
+    if (sharp || rand() < 0.84 + 0.16 * L) {
+      let bs = -1e9;
+      for (const c of cands) {
+        let score = hole(c) + rand() * 0.9;
+        for (const r of recent) score += 0.16 * Math.min(3, Math.hypot(r.x - c.x, r.d - c.d));
+        if (blk) {
+          const lane = laneOf(blk.ax, c.x);
+          if (lane === prefer) score += 0.45;
+          if (seen && lane === blk.side) score -= 2;
+        }
+        if (score > bs) { bs = score; best = c; }
+      }
     }
-    return best;
+    recent.push(best);
+    if (recent.length > 3) recent.shift();
+    return { x: best.x, d: best.d };
   }
   function doAttack(A) {
     const atk = M.atk, T = teams[atk.team], D = teams[1 - atk.team], p = T.p[atk.slot], user = T.i === 0;
@@ -3131,8 +3185,8 @@ function createMatch(cfg) {
     else {
       const base = 0.04 + 0.1 * L + 0.36 * X, pp = atk.tier ? Math.max(base, K.rfull + 0.1 * L) : base;
       const r = rand();
-      q = r < pp ? 'perfect' : r < Math.max(pp + 0.25, 0.62 + 0.22 * L) ? 'good' : r < 0.93 + 0.04 * L ? 'ok' : 'bad';
-      aim = aiAim(D, atk.blockers, M.ball, atk.block, q === 'perfect');
+      q = r < pp ? 'perfect' : r < Math.max(pp + 0.3, 0.74 + 0.14 * L) ? 'good' : r < 0.95 + 0.03 * L ? 'ok' : 'bad';
+      aim = aiAim(D, atk.blockers, M.ball, atk.block, q === 'perfect', q === 'perfect' || q === 'good');
       aim.tip = rand() < (atk.tier ? 0.03 : 0.09);
     }
     pose(p, 'spike', 0.32);
@@ -3154,7 +3208,7 @@ function createMatch(cfg) {
     if (strong) M.stats[T.i].atkF++;
     if (sup) M.stats[T.i].atkX++;
     const power = stat(p, 'ata') + (stat(p, 'sal') - 65) * 0.2 + (sup ? 10 : 0) + { perfect: 12, good: 3, ok: -7, bad: -20 }[q]
-      + (p.card.trait === 'martillo' ? 8 : 0) - (atk.grade === '-' ? 6 : 0);
+      + (p.card.trait === 'martillo' ? 8 : 0) - (atk.grade === '-' ? 6 : 0) + (user || DR ? 0 : K.punch * (1 - X) + K.hit);
     if (user) {
       const side = A.err < 0 ? 'pronto' : 'tarde';
       if (held) toast('Buen golpeo, pero sin ataque fuerte', '');
@@ -3166,7 +3220,7 @@ function createMatch(cfg) {
     else if (strong) spark('strong', { rival: !user, speed: kmh('spike', power) });
     else if (user && q === 'perfect') spark('spike');
     // Entrenando, el balón va más donde apuntas
-    const sc = { perfect: 0.1, good: 0.35, ok: 0.75, bad: 1.5 }[q] * (DR ? 0.55 : 1);
+    const sc = { perfect: 0.1, good: 0.35, ok: 0.75, bad: 1.5 }[q] * (DR ? 0.55 : user ? 1 : 0.8);
     const tx = aim.x + gauss() * sc * 0.8, td = aim.d + gauss() * sc;
     if (td < 0.3 || (q === 'bad' && rand() < (user ? 0.4 : (0.42 - 0.3 * L) * (1 - 0.6 * X)))) {
       fly({ x: (b.x + tx) / 2, y: T.sy * 0.12, z: 2.05 }, 0.2, 0);
@@ -3208,6 +3262,7 @@ function createMatch(cfg) {
       if (xc < Math.min(...hands) - 0.75 || xc > Math.max(...hands) + 0.75) pb = read > 0 ? pb * 0.45 : 0;
       // El bloqueo rival también adivina de vez en cuando, aunque haya elegido otro lado
       if (user && Math.abs(xc - near) < 1.3) pb = Math.max(pb, (K.rblk + 0.1 * L) * { perfect: 0.75, good: 1, ok: 1.2, bad: 1.35 }[q] * (p.card.trait === 'vuelo' ? 0.75 : 1));
+      if (blk.late) pb *= 0.5;
       // Tu salto manda: clavado sube mucho la opción de tocarla; a destiempo, casi pasa; sin saltar no hay bloqueo
       const jt = D.i === 0 ? blk.timing || '=' : null;
       if (jt && pb > 0) pb = jt === '#' ? (read < 0 ? clamp(pb + 0.12, 0, 0.36) : clamp(pb + 0.28, 0.36, 0.92)) : jt === '+' ? clamp(pb + 0.06, 0, 0.85) : pb * { '!': 0.6, '-': 0.3, '=': 0 }[jt];
@@ -3639,6 +3694,9 @@ const Meta = (() => {
     return id;
   }
   function discover(ids) { for (const id of ids) if (!state.meta.album.includes(id)) state.meta.album.push(id); }
+  // Premios del ticket legendario
+  function gift(id) { if (!isStar(id)) state.meta.stars.push(id); discover([id]); save(); }
+  function unlock(id) { own(cos(), id); save(); }
   function newRun() {
     if (state.run) bank(state.run.wins);
     const lineup = Data.starterSquad();
@@ -3760,7 +3818,126 @@ const Meta = (() => {
   }
   function endRun(lost = false) { if (state.run) bank(state.run.wins, { lost }); state.run = null; save(); }
 
-  return { state, save, snapshot, restore, stats, record, stars, isStar, offer, takeStar, cos, equipped, equip, chest, reveal, claim, newRun, mods, chemistry, eff, squad, rival, teamOvr, bestLineup, assign, winMatch, collectPack, pickPerk, endRun };
+  return { state, save, snapshot, restore, stats, record, stars, isStar, offer, takeStar, gift, unlock, cos, equipped, equip, chest, reveal, claim, newRun, mods, chemistry, eff, squad, rival, teamOvr, bestLineup, assign, winMatch, collectPack, pickPerk, endRun };
+})();
+
+// ===== Pro League: ocho equipos a eliminatoria, solo para un equipo completo de fichajes permanentes =====
+const Pro = (() => {
+  const TEAMS = [
+    { name: 'Imperio Dorado', color: '#b88a1e' },
+    { name: 'Fénix Carmesí', color: '#b8243c' },
+    { name: 'Titanes del Norte', color: '#2b5fae' },
+    { name: 'Dragones de Jade', color: '#1f8a5b' },
+    { name: 'Lobos de Plata', color: '#6b7688' },
+    { name: 'Marea Abisal', color: '#127a8c' },
+    { name: 'Tormenta Negra', color: '#53347a' },
+  ];
+  // Aquí no hay rival fácil: la máquina juega a tope desde cuartos y cada ronda aprieta más
+  const ROUNDS = [
+    { name: 'Cuartos de final', short: 'Cuartos', ovr: 95, venue: 5, tune: {} },
+    { name: 'Semifinal', short: 'Semis', ovr: 97, venue: 6, tune: { hit: 2, def: 0.14, utw: 0.72 } },
+    { name: 'Final Pro League', short: 'Final', ovr: 99, venue: 7, tune: { hit: 3, def: 0.16, utw: 0.7, rset: 0.36 } },
+  ];
+
+  const data = () => {
+    const m = Meta.state.meta;
+    if (!m.pro) m.pro = { line: {}, cup: null, tickets: 0, titles: 0, tries: 0 };
+    return m.pro;
+  };
+  const options = (slot) => Meta.stars().filter((p) => p.pos === Data.slotPos(slot)).sort((a, b) => b.ovr - a.ovr);
+  // La alineación con la que te presentas: respeta lo que elegiste y rellena el resto con los mejores
+  function lineup() {
+    const saved = data().line, out = {}, used = new Set();
+    for (const slot of Data.SLOTS) {
+      const p = options(slot).find((x) => x.id === saved[slot] && !used.has(x.id));
+      if (p) { out[slot] = p.id; used.add(p.id); }
+    }
+    for (const slot of Data.SLOTS) {
+      if (slot in out) continue;
+      const p = options(slot).find((x) => !used.has(x.id));
+      if (p) { out[slot] = p.id; used.add(p.id); }
+    }
+    return out;
+  }
+  const filled = () => Object.keys(lineup()).length;
+  const ready = () => filled() === Data.SLOTS.length;
+  function assign(slot, id) {
+    const line = lineup(), other = Object.keys(line).find((s) => line[s] === id);
+    if (other && line[slot] !== undefined) line[other] = line[slot];
+    line[slot] = id;
+    data().line = line;
+    Meta.save();
+  }
+
+  // ----- El torneo -----
+  const cup = () => data().cup;
+  function start() {
+    if (!ready()) return null;
+    const rand = Data.mulberry((Math.random() * 1e9) | 0);
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const line = lineup();
+    // Cada jugador juega en un solo equipo: ni tus permanentes ni los de un rival aparecen en otro
+    const used = new Set(Meta.state.meta.stars);
+    const teams = shuffle(TEAMS.map((_, i) => i)).map((t) => {
+      const ids = Data.rivalIds(95, rand, used);
+      Object.values(ids).forEach((id) => used.add(id));
+      return { t, ids };
+    });
+    const d = data();
+    // En el cuadro, 0 eres tú y del 1 al 7 los rivales
+    d.cup = { round: 0, rounds: [[0, 1, 2, 3, 4, 5, 6, 7]], line, teams };
+    d.tries++;
+    Meta.save();
+    return d.cup;
+  }
+  const team = (n, c = cup()) => (n ? { ...TEAMS[c.teams[n - 1].t], ids: c.teams[n - 1].ids } : { name: 'Tu equipo', color: '#ffd166', mine: true });
+  // Tu rival de la ronda: el otro de tu eliminatoria
+  const foe = () => team(cup().rounds[cup().round][1]);
+  function squad(line = cup().line) {
+    const chem = Meta.chemistry(line), out = {};
+    for (const slot of Data.SLOTS) {
+      const base = Data.PLAYERS[line[slot]], c = { ...base, lvl: 0, chem: chem[base.id] };
+      for (const k of Data.STATS) c[k] = Math.min(99, base[k] + c.chem);
+      c.ovr = Data.ovrOf(c, base.pos);
+      out[slot] = c;
+    }
+    return out;
+  }
+  const foeSquad = () => Data.dress(foe().ids, ROUNDS[cup().round].ovr);
+  // Tras tu partido se resuelven los demás. Perder te deja fuera; ganar la final da el ticket
+  function result(won, rand = Math.random) {
+    const d = data(), c = d.cup, round = c.round, cur = c.rounds[round];
+    const next = [won ? 0 : cur[1]];
+    for (let i = 2; i < cur.length; i += 2) next.push(cur[i + (rand() < 0.5 ? 0 : 1)]);
+    c.rounds.push(next);
+    c.round++;
+    const out = { round, won, champion: won && c.round === ROUNDS.length, out: !won, foe: team(cur[1], c).name };
+    if (out.champion) { d.tickets++; d.titles++; }
+    if (out.champion || out.out) d.cup = null;
+    Meta.save();
+    return out;
+  }
+  function abandon() { data().cup = null; Meta.save(); }
+
+  // ----- El ticket legendario: un jugador permanente o un objeto legendario, a elegir -----
+  const tickets = () => data().tickets;
+  const prizes = {
+    player: () => Data.PLAYERS.filter((p) => p.rar === 3 && !Meta.isStar(p.id)),
+    // Lo que ya está dentro de un premio sin abrir no se ofrece: ya es tuyo en cuanto lo destapes
+    item: () => { const c = Meta.cos(), taken = new Set([...c.own, ...c.chests.flatMap((h) => h.items)]); return Cos.ITEMS.filter((i) => i.rar === 3 && !taken.has(i.id)); },
+  };
+  function redeem(kind, id) {
+    const d = data();
+    if (d.tickets < 1 || !prizes[kind]) return null;
+    const got = prizes[kind]().find((p) => String(p.id) === String(id));
+    if (!got) return null;
+    if (kind === 'player') Meta.gift(got.id); else Meta.unlock(got.id);
+    d.tickets--;
+    Meta.save();
+    return got;
+  }
+
+  return { TEAMS, ROUNDS, data, options, lineup, filled, ready, assign, cup, start, team, foe, squad, foeSquad, result, abandon, tickets, prizes, redeem };
 })();
 
 // ===== Memory Card: la copia de seguridad de la partida. El código nunca se enseña =====
@@ -7271,17 +7448,17 @@ const Locker = (() => {
   const paintThumbs = () => document.querySelectorAll('#screen canvas[data-cos]').forEach((c) => Cos.preview(c, item(c.dataset.cos), 0.4));
   // La muestra grande se mueve mientras esté en pantalla
   let live = null, raf = 0, t0 = 0;
-  function animate(cv, it) {
-    live = { cv, it };
+  function animate(cv, it, dark = false) {
+    live = { cv, it, dark };
     if (!t0) t0 = performance.now();
     if (raf) return;
     let skip = false;
     const tick = (now) => {
       if (!live || !live.cv.isConnected || document.getElementById('screen').hidden) { raf = 0; live = null; return; }
-      if ((skip = !skip)) Cos.preview(live.cv, live.it, (now - t0) / 1000, true);
+      if ((skip = !skip)) (live.dark ? shadow : Cos.preview)(live.cv, live.it, (now - t0) / 1000, true);
       raf = requestAnimationFrame(tick);
     };
-    Cos.preview(cv, it, 0.5, true);
+    (dark ? shadow : Cos.preview)(cv, it, 0.5, true);
     raf = requestAnimationFrame(tick);
   }
 
@@ -7368,59 +7545,39 @@ const Locker = (() => {
     Sound.play('paste');
     chest();
   }
-  function wear(id) { Meta.equip(id); apply(); hooks.refresh(); Sound.play('paste'); refresh(); }
+  function wearNow(id) { Meta.equip(id); apply(); hooks.refresh(); Sound.play('paste'); }
+  function wear(id) { wearNow(id); refresh(); }
 
-  // ----- Los legendarios sin conseguir no se enseñan: en su sitio, un «?» animado -----
-  const MARK = ['.#####.', '##...##', '##...##', '.....##', '....##.', '...##..', '...##..', '.......', '.......', '...##..', '...##..'];
-  const cells = MARK.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? [x, y] : null)).filter(Boolean));
-  const GOLD = ['#fff7cc', '#fff0a8', '#ffe27a', '#ffd964', '#ffd166', '#ffc53a', '#f7b22e', '#eea026', '#f7b22e', '#eea026', '#e48f20'];
-  function mystery(cv, t) {
-    const g = cv.getContext('2d'), w = cv.width, h = cv.height, cx = w / 2, cy = h / 2;
-    const bg = g.createRadialGradient(cx, cy, 2, cx, cy, w * 0.62);
-    bg.addColorStop(0, '#5b3b8c'); bg.addColorStop(1, '#150a28');
-    g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    // Rayos que giran despacio por detrás
-    g.fillStyle = 'rgba(255, 209, 102, .13)';
-    for (let i = 0; i < 9; i++) {
-      const a = t * 0.45 + (i * Math.PI * 2) / 9;
-      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * w, cy + Math.sin(a) * w); g.lineTo(cx + Math.cos(a + 0.3) * w, cy + Math.sin(a + 0.3) * w); g.fill();
+  // ----- Los legendarios sin conseguir se ven en sombra: se adivina qué son, los colores quedan de sorpresa -----
+  const pad = document.createElement('canvas'), edge = document.createElement('canvas');
+  const LO = [20, 10, 32], HI = [128, 100, 62]; // del negro violáceo al bronce según lo claro de cada punto
+  function shadow(cv, it, t = 0.5, big = false) {
+    const g = cv.getContext('2d'), w = cv.width, h = cv.height;
+    pad.width = edge.width = w; pad.height = edge.height = h;
+    Cos.preview(pad, it, t, big, true);
+    const pg = pad.getContext('2d'), img = pg.getImageData(0, 0, w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const k = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255;
+      d[i] = LO[0] + (HI[0] - LO[0]) * k; d[i + 1] = LO[1] + (HI[1] - LO[1]) * k; d[i + 2] = LO[2] + (HI[2] - LO[2]) * k;
     }
-    const halo = g.createRadialGradient(cx, cy, 1, cx, cy, h * 0.55);
-    halo.addColorStop(0, `rgba(255, 196, 70, ${0.42 + 0.2 * Math.sin(t * 2.6)})`); halo.addColorStop(1, 'rgba(255, 196, 70, 0)');
+    pg.putImageData(img, 0, 0);
+    // Un filo dorado alrededor, para que la forma se recorte bien
+    const eg = edge.getContext('2d');
+    eg.drawImage(pad, 0, 0);
+    eg.globalCompositeOperation = 'source-in';
+    eg.fillStyle = '#c8963c'; eg.fillRect(0, 0, w, h);
+    const bg = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w * 0.62);
+    bg.addColorStop(0, '#6a4a92'); bg.addColorStop(1, '#1c0f34');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const halo = g.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, h * 0.7);
+    halo.addColorStop(0, `rgba(255, 196, 70, ${big ? 0.24 + 0.1 * Math.sin(t * 2.6) : 0.26})`); halo.addColorStop(1, 'rgba(255, 196, 70, 0)');
     g.fillStyle = halo; g.fillRect(0, 0, w, h);
-    // El signo flota, con contorno, canto y un brillo que lo recorre
-    const s = Math.max(2, Math.floor((h * 0.68) / MARK.length)), edge = Math.max(1, Math.round(s / 3));
-    const x0 = Math.round(cx - (MARK[0].length * s) / 2), y0 = Math.round(cy - (MARK.length * s) / 2 + Math.sin(t * 2.6) * s * 0.7);
-    g.fillStyle = '#2a1405';
-    for (const [x, y] of cells) g.fillRect(x0 + x * s - edge, y0 + y * s - edge, s + edge * 2, s + edge * 3);
-    g.fillStyle = '#8a4a12';
-    for (const [x, y] of cells) g.fillRect(x0 + x * s, y0 + y * s + edge, s, s);
-    const shine = ((t * 11) % 34) - 6;
-    for (const [x, y] of cells) { const d = x + y - shine; g.fillStyle = d >= 0 && d < 2 ? '#ffffff' : GOLD[y]; g.fillRect(x0 + x * s, y0 + y * s, s, s); }
-    // Cuatro destellos que aparecen por turnos
-    g.fillStyle = '#fff7cc';
-    [[0.16, 0.24], [0.83, 0.2], [0.2, 0.76], [0.8, 0.72]].forEach(([u, v], i) => {
-      const k = Math.sin(t * 2.2 + i * 1.7);
-      if (k < 0.35) return;
-      const x = Math.round(u * w), y = Math.round(v * h), r = Math.round((k - 0.35) * s * 1.4) + 1, p = Math.max(1, Math.floor(s / 3));
-      g.fillRect(x - r, y, r * 2 + p, p); g.fillRect(x, y - r, p, r * 2 + p);
-    });
+    for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(edge, x, y);
+    g.drawImage(pad, 0, 0);
   }
-  let mraf = 0;
-  function mysteries() {
-    const all = () => document.querySelectorAll('#screen canvas[data-q]');
-    const paint = (now) => all().forEach((c) => mystery(c, now / 1000 + +c.dataset.q * 0.45));
-    paint(performance.now());
-    if (mraf || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let skip = false;
-    const tick = (now) => {
-      if (!all().length || document.getElementById('screen').hidden) { mraf = 0; return; }
-      if ((skip = !skip)) paint(now);
-      mraf = requestAnimationFrame(tick);
-    };
-    mraf = requestAnimationFrame(tick);
-  }
-  const secretCanvas = ([w, h], i) => `<canvas width="${w}" height="${h}" data-q="${i}"></canvas>`;
+  const shadows = () => document.querySelectorAll('#screen canvas[data-shadow]').forEach((c) => shadow(c, item(c.dataset.shadow)));
+  const shadowCanvas = (it) => { const [w, h] = it.cat === 'stand' ? SIZE.stand : SIZE.tile; return `<canvas width="${w}" height="${h}" data-shadow="${it.id}"></canvas>`; };
 
   // ----- Vestuario -----
   const PER = 12;
@@ -7441,16 +7598,16 @@ const Locker = (() => {
     const mine = owns(it), have = all.filter(owns).length - 1;
     ui.show(`<div class="locker">
       <header><button class="ghost back" data-act="lockerBack" aria-label="Volver">‹</button><h2>Vestuario</h2><b>${Meta.cos().own.length}<small>/${Cos.ITEMS.length}</small></b></header>
-      <div class="vitrina r${it.base ? 'b' : it.rar}${mine ? '' : ' shut'}${hidden ? ' myst' : ''}">${hidden ? secretCanvas(SIZE.big, 0) : `<canvas width="${SIZE.big[0]}" height="${SIZE.big[1]}"></canvas>`}</div>
-      <div class="about"><p><b>${hidden ? '???' : it.name}</b><span>${it.base ? 'De serie' : `<em class="r${it.rar}">${Cos.RAR[it.rar]}</em>`}</span></p>
+      <div class="vitrina r${it.base ? 'b' : it.rar}${mine ? '' : ' shut'}${hidden ? ' myst' : ''}"><canvas width="${SIZE.big[0]}" height="${SIZE.big[1]}"></canvas></div>
+      <div class="about"><p><b>${it.name}</b><span>${it.base ? 'De serie' : `<em class="r${it.rar}">${Cos.RAR[it.rar]}</em>`}</span></p>
         ${!mine ? `<button disabled>${pix('lock', 13)} Sin conseguir</button>` : it.id === worn ? '<button class="on" disabled>✓ Puesto</button>' : `<button class="primary" data-act="equip" data-arg="${it.id}">Ponérmelo</button>`}</div>
       <div class="cats" role="tablist">${Cos.CATS.map((c) => `<button role="tab" aria-selected="${c.id === tab}" class="${c.id === tab ? 'on' : ''}" data-act="lockerTab" data-arg="${c.id}">${pix(CAT_ICON[c.id], 18)}<span>${c.name}</span></button>`).join('')}</div>
-      <div class="shelf">${all.slice(page * PER, page * PER + PER).map((x, i) => `<button class="tile r${x.base ? 'b' : x.rar}${x.id === it.id ? ' sel' : ''}${owns(x) ? '' : ' shut'}${secret(x) ? ' myst' : ''}" data-act="lockerPick" data-arg="${x.id}" aria-label="${secret(x) ? 'Objeto legendario sin descubrir' : x.name + (owns(x) ? '' : ', sin conseguir')}">${secret(x) ? secretCanvas(SIZE.tile, i + 1) : thumb(x)}${x.id === worn ? '<i class="worn">✓</i>' : ''}${owns(x) || secret(x) ? '' : `<i class="lk">${pix('lock', 14)}</i>`}</button>`).join('')}</div>
+      <div class="shelf">${all.slice(page * PER, page * PER + PER).map((x) => `<button class="tile r${x.base ? 'b' : x.rar}${x.id === it.id ? ' sel' : ''}${owns(x) ? '' : ' shut'}${secret(x) ? ' myst' : ''}" data-act="lockerPick" data-arg="${x.id}" aria-label="${x.name}${owns(x) ? '' : ', sin conseguir'}">${secret(x) ? shadowCanvas(x) : thumb(x)}${x.id === worn ? '<i class="worn">✓</i>' : ''}${owns(x) ? '' : `<i class="lk">${pix('lock', 14)}</i>`}</button>`).join('')}</div>
       <div class="pager"><button data-act="lockerPage" data-arg="-1" aria-label="Anterior"${page ? '' : ' disabled'}>‹</button><span>${have} de ${all.length - 1} ${cat(tab).many.toLowerCase()} · ${page + 1}/${pages}</span><button data-act="lockerPage" data-arg="1" aria-label="Siguiente"${page < pages - 1 ? '' : ' disabled'}>›</button></div>
     </div>`, 'lockerbg');
     paintThumbs();
-    mysteries();
-    if (!hidden) animate($('.vitrina canvas'), it);
+    shadows();
+    animate($('.vitrina canvas'), it, hidden);
   }
   const pickTab = (c) => { tab = c; page = 0; shown = Meta.equipped(c).id; Sound.play('page'); locker(); };
   const pickItem = (id) => { shown = id; Sound.play('paste'); locker(); };
@@ -7461,7 +7618,7 @@ const Locker = (() => {
     Spark.reveal(x, y, Math.min(2, item(id).rar));
   }
 
-  return { init, pix, apply, chest, flip, claim, wear, open, pickTab, pickItem, turn, equip, get back() { return back; } };
+  return { init, pix, apply, shadow, animate, wearNow, chest, flip, claim, wear, open, pickTab, pickItem, turn, equip, get back() { return back; } };
 })();
 
 // ===== Retratos del profe (pintados en propuesta2/profe.py) =====
@@ -8732,18 +8889,21 @@ const UI = (() => {
       </div></div>
       <div class="after"><div class="actions"><button class="primary" data-act="starDone">Continuar</button></div></div></div>`, 'burst r' + c.rar);
     tilt(el.querySelector('.tilt'));
-    // Según la carta y el móvil la altura cambia: se encoge hasta que «Continuar» queda a la vista
+    fitCard();
+    later(420, () => {
+      el.querySelector('.reveal').classList.add('flipped');
+      Sound.play(c.rar === 3 ? 'legend' : c.rar === 2 ? 'epic' : 'card');
+      later(240, () => { const [x, y] = center(el.querySelector('.flipbox')); Spark.reveal(x, y, c.rar); });
+    });
+  }
+  // Según la carta y el móvil la altura cambia: se encoge hasta que «Continuar» queda a la vista
+  function fitCard() {
     const box = el.querySelector('.flipbox');
     for (let k = 0, z = 1; k < 4 && el.scrollHeight > el.clientHeight; k++) {
       const h = box.getBoundingClientRect().height;
       z *= (h - (el.scrollHeight - el.clientHeight) - 4) / h;
       box.style.zoom = z.toFixed(3);
     }
-    later(420, () => {
-      el.querySelector('.reveal').classList.add('flipped');
-      Sound.play(c.rar === 3 ? 'legend' : c.rar === 2 ? 'epic' : 'card');
-      later(240, () => { const [x, y] = center(el.querySelector('.flipbox')); Spark.reveal(x, y, c.rar); });
-    });
   }
   // La carta queda puesta boca arriba, con el hueco del retrato vacío hasta que llegue la figura
   function settled() {
@@ -8756,18 +8916,177 @@ const UI = (() => {
     const all = Meta.stars().sort(byWorth);
     const face = (c) => `<button class="mini r${c.rar}" data-act="albumCard" data-arg="${c.id}" aria-label="${c.name}">${mini(c)}</button>`;
     show(`<div class="stars-view">
-      <header><button class="ghost back" data-act="${from === 'hub' ? 'hub' : 'title'}" aria-label="Volver">‹</button><h2>Permanentes</h2><i></i></header>
+      <header><button class="ghost back" data-act="${from === 'hub' || from === 'pro' ? from : 'title'}" aria-label="Volver">‹</button><h2>Permanentes</h2><i></i></header>
       <p class="small">Cada vez que ganes los 8 partidos eliges a un jugador de tu equipo. Se queda contigo y empieza todas las partidas.</p>
       <h3>Tus fichajes · ${all.length}</h3>
       ${all.length ? `<div class="roster">${all.map(face).join('')}</div>` : '<p class="small">Todavía ninguno. Gana el torneo para fichar al primero.</p>'}
     </div>`);
   }
-  // En la portada: lo que ya tienes, o el motivo para ganar el torneo
-  function starStrip() {
-    const all = Meta.stars().sort(byWorth);
-    return `<button class="starstrip" data-act="stars" data-arg="title">
+  // En la portada: la Pro League, con lo que llevas de tu equipo permanente
+  function proStrip() {
+    const all = Meta.stars().sort(byWorth), n = Pro.filled(), t = Pro.tickets(), cup = Pro.cup();
+    const sub = t ? `${t === 1 ? '1 ticket legendario' : `${t} tickets legendarios`} por canjear` : cup ? `Torneo en marcha · ${Pro.ROUNDS[cup.round].name.toLowerCase()}` : n === 7 ? 'Equipo completo: juega por el ticket' : all.length ? `Equipo permanente · ${n} de 7 puestos` : 'Gana los 8 y empieza tu equipo';
+    return `<button class="starstrip${n === 7 || t ? ' ready' : ''}" data-act="pro">
       ${all.length ? `<span class="faces">${all.slice(0, 3).map((c) => `<span class="r${c.rar}"><canvas width="64" height="60" data-pid="${c.id}"></canvas></span>`).join('')}</span>` : '<span class="bigstar">★</span>'}
-      <span class="txt"><b>${all.length ? `${all.length} ${all.length === 1 ? 'permanente' : 'permanentes'}` : 'Fichajes permanentes'}</b><small>${all.length ? `${all.length === 1 ? 'Juega' : 'Juegan'} contigo cada partida` : 'Gana los 8 y quédate un jugador'}</small></span><i>›</i></button>`;
+      <span class="txt"><b>Pro League</b><small>${sub}</small></span><i>›</i></button>`;
+  }
+
+  // ----- Pro League: la plantilla de permanentes, el cuadro y el ticket legendario -----
+  const nickname = (c) => (c.name.match(/«(.*)»/) || [])[1] || surname(c);
+  const body = (attr) => `<canvas class="body" width="56" height="78" ${attr}></canvas>`;
+  function proPlayer(slot, id, i) {
+    const pos = Data.slotPos(slot);
+    if (id === undefined) return `<button class="pl empty" data-act="proSlot" data-arg="${slot}" aria-label="${ROLE[pos]}: vacío"><span class="stand"><i class="disc"></i>${body(`data-void="${pos}"`)}</span><span class="name"><span>${ROLE[pos]}</span></span><small>Vacío</small></button>`;
+    const c = Data.PLAYERS[id];
+    return `<button class="pl r${c.rar}" data-act="proSlot" data-arg="${slot}" aria-label="${ROLE[pos]}: ${surname(c)}, media ${c.ovr}" style="--i:${i}"><span class="stand"><i class="disc"></i>${body(`data-pro="${c.id}"`)}${glints(c, c.rar === 3 ? 4 : c.rar === 2 ? 2 : 0)}</span>${STAR}<span class="name"><b>${c.ovr}</b><span>${surname(c)}</span></span><small>${ROLE[pos]}</small></button>`;
+  }
+  function proLibero(id) {
+    if (id === undefined) return `<button class="libero empty" data-act="proSlot" data-arg="LIB"><span class="stand">${body('data-void="LIB"')}</span><span class="info"><small>Líbero</small><b>Vacío</b><span>Sin fichaje en este puesto</span></span><span class="num"><b>–</b></span></button>`;
+    const c = Data.PLAYERS[id];
+    return `<button class="libero r${c.rar}" data-act="proSlot" data-arg="LIB" aria-label="Líbero: ${surname(c)}, media ${c.ovr}"><span class="stand">${body(`data-pro="${c.id}"`)}</span>${STAR}<span class="info"><small>Líbero · solo defiende</small><b>${surname(c)}</b><span>${keyStats('LIB', 2).map((k) => `${Data.STAT_NAME[k]} ${c[k]}`).join(' · ')}</span></span><span class="num"><b>${c.ovr}</b><i>media</i></span></button>`;
+  }
+  function paintPro(root = el) {
+    root.querySelectorAll('canvas[data-pro]').forEach((cv) => figure(cv, Data.PLAYERS[+cv.dataset.pro], 'idle'));
+    // El puesto que falta se ve como una sombra
+    root.querySelectorAll('canvas[data-void]').forEach((cv) => {
+      figure(cv, Data.PLAYERS.find((p) => p.pos === cv.dataset.void && p.rar === 0), 'idle');
+      const g = cv.getContext('2d');
+      g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(14, 6, 28, .68)'; g.fillRect(0, 0, cv.width, cv.height);
+      g.globalCompositeOperation = 'source-over';
+    });
+  }
+  function pro() {
+    const line = Pro.lineup(), n = Object.keys(line).length, full = n === 7, cup = Pro.cup(), t = Pro.tickets(), left = 7 - n;
+    show(`<div class="hub proview">
+      <header><button class="ghost back" data-act="title" aria-label="Volver al menú">‹</button><div><p class="kicker">8 equipos · eliminatoria</p><h2>Pro League</h2></div><span></span></header>
+      ${t ? `<button class="notice" data-act="ticket"><span>★ ${t === 1 ? 'Tienes 1 ticket legendario' : `Tienes ${t} tickets legendarios`}</span><b>Canjear ›</b></button>` : '<p class="goal">Gana el torneo y llévate un <b>ticket legendario</b>: un jugador o un objeto legendario a tu elección.</p>'}
+      <p class="req${full ? ' ok' : ''}">${full ? '✓ Equipo permanente completo' : `Requisito: 7 puestos con fichaje <b>${n}/7</b>`}</p>
+      <div class="pitch"><canvas class="floor" aria-hidden="true"></canvas><div class="court">${['OPU', 'CEN1', 'PUN1', 'PUN2', 'CEN2', 'COL'].map((k, i) => proPlayer(k, line[k], i)).join('')}</div></div>
+      ${proLibero(line.LIB)}
+      <div class="actions">
+        ${cup ? '<button class="primary" data-act="proCup">Seguir el torneo</button>' : `<button class="primary" data-act="proStart"${full ? '' : ' disabled'}>${full ? 'Jugar la Pro League' : `Te ${left === 1 ? 'falta 1 puesto' : `faltan ${left} puestos`}`}</button>`}
+        <button class="ghost" data-act="stars" data-arg="pro">Tus fichajes permanentes · ${Meta.stars().length}</button>
+      </div></div>`, 'hubbg');
+    const cv = el.querySelector('.pitch > .floor'), box = cv.parentNode;
+    cv.width = Math.max(80, Math.round(box.clientWidth / 2)); cv.height = Math.max(80, Math.round(box.clientHeight / 2));
+    Cos.pitch(cv, Scene.VENUES[7], Meta.equipped('net').skin);
+    paintPro();
+  }
+  function proSlot(slot) {
+    const pos = Data.slotPos(slot), list = Pro.options(slot), line = Pro.lineup();
+    // Puesto sin cubrir: o no tienes a nadie o el que tienes ya juega en el otro
+    if (line[slot] === undefined) return panel(`Te falta: ${ROLE[pos].toLowerCase()}`, `<p class="small">Gana los 8 partidos de una run y quédate con un ${ROLE[pos].toLowerCase()} como fichaje permanente. Un ticket legendario también puede darte uno.${list.length ? ' En este puesto juegan dos.' : ''}</p>`);
+    panel(`${ROLE[pos]}: ¿quién juega?`, `<div class="roster pickable">${list.map((c) => `<button class="mini r${c.rar}${line[slot] === c.id ? ' on' : ''}" data-act="proPick" data-arg="${slot}:${c.id}" aria-label="${surname(c)}, media ${c.ovr}">${mini(c)}</button>`).join('')}</div>
+      <p class="small">${list.length < 2 ? 'Solo tienes a este. Cada run ganada te deja fichar a otro.' : 'Toca al que quieras de titular.'}</p>`);
+  }
+  // El cuadro: tres columnas, y tu camino marcado
+  function proCup() {
+    const cup = Pro.cup();
+    if (!cup) return pro();
+    const r = Pro.ROUNDS[cup.round], foe = Pro.foe(), sq = Pro.squad();
+    Scene.setKits(foe.color);
+    const side = (n, state) => { const t = Pro.team(n); return `<span class="${n ? '' : 'mine '}${state}"><s style="background:${t.color}"></s><b>${t.name}</b></span>`; };
+    const column = (k) => {
+      const have = cup.rounds[k], next = cup.rounds[k + 1];
+      let out = '';
+      for (let i = 0; i < 4 >> k; i++) {
+        const state = (n) => (next ? (next[i] === n ? 'won' : 'lost') : '');
+        out += `<div class="tie${k === cup.round && i === 0 ? ' now' : ''}">${have ? side(have[2 * i], state(have[2 * i])) + side(have[2 * i + 1], state(have[2 * i + 1])) : '<span class="tbd"><b>—</b></span><span class="tbd"><b>—</b></span>'}</div>`;
+      }
+      return `<div class="col"><h3>${Pro.ROUNDS[k].short}</h3><div>${out}</div></div>`;
+    };
+    show(`<div class="cupview">
+      <header><button class="ghost back" data-act="pro" aria-label="Volver">‹</button><div><p class="kicker">Pro League</p><h2>${r.name}</h2></div><span></span></header>
+      <div class="bracket">${[0, 1, 2].map(column).join('')}</div>
+      <p class="goal">★ El campeón se lleva un <b>ticket legendario</b>. Si pierdes un partido, quedas fuera.</p>
+      <button class="versus" data-act="proRival"><span><small>Tu equipo</small><b class="us">${Meta.teamOvr(sq)}</b></span><em>vs</em><span><small>${foe.name}</small><b class="them">${r.ovr}</b></span></button>
+      <div class="actions"><button class="primary" data-act="proPlay">Jugar partido</button><button data-act="proRival">Ver al rival</button><button class="ghost" data-act="proAskQuit">Abandonar torneo</button></div>
+    </div>`, 'starbg');
+  }
+  function proRivalSheet() {
+    const r = Pro.ROUNDS[Pro.cup().round], foe = Pro.foe(), fs = Pro.foeSquad(), place = Venues.LIST[r.venue];
+    panel(foe.name, `<div class="roster">${Data.SLOTS.map((s) => `<div class="mini r${fs[s].rar}">${mini(fs[s], true)}</div>`).join('')}</div>
+      <p class="small">${place.name} · aforo ${place.seats}. Partido a 10 puntos.</p>`);
+  }
+  function proResult(res, M, sq) {
+    if (res.champion) return proChampion(sq);
+    const st = M.stats[0];
+    show(`<div class="center result"><p class="kicker">Pro League · ${Pro.ROUNDS[res.round].name}</p><h2 class="${res.won ? 'gold victory' : ''}">${res.won ? 'Victoria' : 'Eliminado'}</h2>
+      <div class="vs"><div><span>Tú</span><b class="us">${M.score[0]}</b></div><em>–</em><div><span>${res.foe}</span><b class="them">${M.score[1]}</b></div></div>
+      <ul class="chips"><li>Aces ${st.ace}</li><li>Puntos de ataque ${st.atk}</li><li>Bloqueos ${st.blk}</li><li>Errores ${st.err}</li></ul>
+      <p class="small">${res.won ? `Pasas a ${res.round === 0 ? 'la semifinal' : 'la final'}.` : 'Puedes volver a intentarlo cuando quieras: tu equipo sigue contigo.'}</p>
+      <div class="actions">${res.won ? '<button class="primary" data-act="proCup">Ver el cuadro</button>' : '<button class="primary" data-act="proStart">Volver a intentarlo</button><button data-act="title">Menú</button>'}</div></div>`, res.won ? '' : 'soft');
+  }
+  function proChampion(sq) {
+    const spot = (slot, i) => `<div class="p" style="--d:${(0.25 + i * 0.08).toFixed(2)}s"><canvas data-slot="${slot}" width="80" height="94"></canvas><span>${sq[slot].name.split(' ').pop()}</span></div>`;
+    show(`<div class="showtime squadshot champs"><p class="kicker">Tres de tres</p><h2>Campeones de la Pro League</h2>
+      <canvas class="cup" aria-label="Copa de la Pro League" role="img"></canvas>
+      <div class="photo team">${['OPU', 'CEN1', 'PUN1', 'LIB', 'PUN2', 'CEN2', 'COL'].map(spot).join('')}</div>
+      <p class="permaline">★ Has ganado un ticket legendario</p>
+      <div class="actions"><button class="primary" data-act="ticket">Canjear el ticket</button><button data-act="title">Más tarde</button></div></div>`, 'present fin');
+    cupArt(el.querySelector('.cup'));
+    el.querySelectorAll('canvas[data-slot]').forEach((cv) => figure(cv, sq[cv.dataset.slot], 'idle'));
+    later(800, () => { el.querySelectorAll('canvas[data-slot]').forEach((cv) => figure(cv, sq[cv.dataset.slot], 'cheer1')); Spark.confetti(160); Sound.play('cheer'); });
+    Backup.remind();
+  }
+
+  let prizeTab = 'player', prizeSel = null;
+  function ticket(tab) {
+    const t = Pro.tickets();
+    if (!t) return pro();
+    if (tab) prizeTab = tab;
+    prizeSel = null;
+    const players = Pro.prizes.player().sort(byWorth), items = Pro.prizes.item();
+    const catName = (id) => Cos.CATS.find((c) => c.id === id).name;
+    const tiles = prizeTab === 'player'
+      ? players.map((p) => `<button class="tk" data-act="prizeSel" data-arg="${p.id}" data-name="${nickname(p)}" aria-label="${p.name}, ${Data.POS_NAME[p.pos]}, media ${p.ovr}"><canvas width="64" height="60" data-pid="${p.id}" data-sil="#b8902f"></canvas><b>${nickname(p)}</b><span>${p.pos} · ${p.ovr}</span></button>`)
+      : items.map((it) => `<button class="tk item" data-act="prizeSel" data-arg="${it.id}" data-name="${it.name}" aria-label="${it.name}, ${catName(it.cat)}"><canvas width="${it.cat === 'stand' ? 126 : 72}" height="${it.cat === 'stand' ? 105 : 60}" data-shadow="${it.id}"></canvas><b>${it.name}</b><span>${catName(it.cat)}</span></button>`);
+    show(`<div class="ticketview">
+      <header><button class="ghost back" data-act="pro" aria-label="Volver">‹</button><h2>Canjear ticket</h2><i></i></header>
+      <div class="goldticket"><b>★ Ticket legendario ★</b><span>${t === 1 ? 'Vale por un premio a tu elección' : `Tienes ${t}: cada uno vale por un premio`}</span></div>
+      <div class="two" role="tablist">${[['player', 'Jugadores', players.length], ['item', 'Vestuario', items.length]].map(([id, name, n]) => `<button role="tab" aria-selected="${id === prizeTab}" class="${id === prizeTab ? 'on' : ''}" data-act="prizeTab" data-arg="${id}">${name} · ${n}</button>`).join('')}</div>
+      ${tiles.length ? `<div class="prizes">${tiles.join('')}</div>` : '<p class="small">Ya tienes todo lo legendario de este apartado.</p>'}
+      <div class="actions sticky play"><button class="primary" id="confirm" data-act="redeem" disabled>Elige tu premio</button></div>
+    </div>`, 'starbg');
+    el.querySelectorAll('canvas[data-shadow]').forEach((c) => Locker.shadow(c, Cos.get(c.dataset.shadow)));
+  }
+  function prizeMark(id, node) {
+    prizeSel = id;
+    el.querySelectorAll('.tk').forEach((b) => b.classList.toggle('on', b === node));
+    const c = el.querySelector('#confirm');
+    c.disabled = false;
+    c.textContent = 'Quedarme con ' + node.dataset.name;
+    Sound.play('paste');
+  }
+  function redeem() {
+    if (prizeSel === null) return;
+    const kind = prizeTab, got = Pro.redeem(kind, prizeSel);
+    if (!got) return;
+    prizeSel = null;
+    if (kind === 'item') return prizeItem(got);
+    // El jugador legendario sale como en los sobres: su presentación y, después, la carta
+    stopTimers(); Spark.clear();
+    Walkout.play(got, () => { prizeCard(got); return settled(); });
+  }
+  function prizeCard(c) {
+    show(`<div class="reveal starred r3">
+      <p class="kicker">Tuyo para siempre</p>
+      <div class="flipbox full"><div class="flipper">
+        <div class="face back"><i class="pk-ball"></i><b>Spiker</b></div>
+        <div class="face front"><div class="tilt">${card(c, { tag: '★ Fichaje permanente' })}</div></div>
+      </div></div>
+      <div class="after"><div class="actions"><button class="primary" data-act="prizeDone">Continuar</button></div></div></div>`, 'burst r3');
+    tilt(el.querySelector('.tilt'));
+    fitCard();
+  }
+  function prizeItem(it) {
+    show(`<div class="center ticketitem"><p class="kicker">Tuyo para siempre</p><h2>${it.name}</h2>
+      <div class="vitrina r3"><canvas width="180" height="96"></canvas></div>
+      <p class="small">${Cos.CATS.find((c) => c.id === it.cat).name} · <span class="r3">Legendario</span></p>
+      <div class="actions"><button class="primary" data-act="prizeWear" data-arg="${it.id}">Ponérmelo</button><button data-act="prizeDone">Continuar</button></div></div>`, 'burst r3');
+    Locker.animate(el.querySelector('.vitrina canvas'), it);
+    const [x, y] = center(el.querySelector('.vitrina'));
+    Spark.reveal(x, y, 3); Spark.confetti(140); Sound.play('legend');
   }
 
   function castNext() {
@@ -8813,7 +9132,7 @@ const UI = (() => {
         ${Meta.offer() ? '<button class="notice" data-act="starOpen" data-arg="title"><span>Tienes un fichaje permanente por elegir</span><b>Elegir ›</b></button>' : ''}
         ${prize ? `<button class="notice" data-act="prize" data-arg="title"><span>Tienes un premio sin abrir</span><b>Abrir ›</b></button>` : ''}
         ${run ? `${startButton('continue', 'Continuar', `partido ${run.wins + 1} de ${Data.ROUNDS.length}`)}<button data-act="askNew">Comenzar de cero</button>` : startButton('new', 'Comenzar')}
-        ${starStrip()}
+        ${proStrip()}
         <div class="pair"><button data-act="locker" data-arg="title">${Locker.pix('shirt')} Vestuario</button><button data-act="album" data-arg="title">${Locker.pix('book')} Álbum${Album.hasNew() ? `<span class="badge">${Album.hasNew()}</span>` : ''}</button></div>
         <div class="pair"><button data-act="stats">${Locker.pix('chart')} Estadísticas</button><button data-act="how" data-arg="title">${Locker.pix('help')} Cómo se juega</button></div>
         <div class="pair"><button class="ghost keepsafe" data-act="backup">${Locker.pix('card', 14)} Memory Card</button><button class="ghost keepsafe" data-act="titleLite" aria-pressed="${Perf.lite}">${Perf.label}</button></div>
@@ -9111,6 +9430,8 @@ const UI = (() => {
       <p class="small">Al caer en un partido te llevas tantos objetos para el vestuario como su número: 1 en el primero, 2 en el segundo… y 8 en la final. Si ganas los ocho, 8 y al menos uno es legendario. Si abandonas, uno por victoria.</p>
       <p class="small"><b>Fichaje permanente:</b> además, cada vez que ganes los ocho eliges a un jugador de tu equipo. Empieza contigo todas las partidas siguientes.</p>
       <p class="small">En cada run un jugador pertenece a un solo equipo: los rivales que te cruces no saldrán en tus sobres, y los tuyos no juegan contra ti.</p>
+      <h3>Pro League</h3>
+      <p class="small">Cuando tengas un fichaje permanente en cada puesto podrás entrar: 8 equipos a eliminatoria, y muy duros. Si ganas los tres partidos recibes un <b>ticket legendario</b>, que canjeas por el jugador o el objeto legendario que quieras.</p>
       <h3>Calidad del pase</h3>
       <p class="small">Los partidos son a 10 puntos, con dos de ventaja.</p>
       <dl class="grades"><dt>#</dt><dd>Perfecta: las cuatro opciones</dd><dt>+</dt><dd>Positiva: las cuatro opciones</dd><dt>!</dt><dd>Regular: sin central</dd><dt>−</dt><dd>Mala: solo balón alto a las alas</dd><dt>=</dt><dd>Fallo: punto rival</dd></dl>
@@ -9238,10 +9559,26 @@ const UI = (() => {
     titleMusic: (a, b) => { const off = (Meta.state.meta.noMusic = !Meta.state.meta.noMusic); Meta.save(); Sound.refresh(); b.classList.toggle('off', off); b.setAttribute('aria-pressed', !off); },
     lite: () => { Perf.set(!Perf.lite); pause(); },
     titleLite: (a, b) => { Perf.set(!Perf.lite); b.textContent = Perf.label; b.setAttribute('aria-pressed', Perf.lite); },
-    quit: () => hooks.toMenu(hub),
+    quit: () => hooks.quit(),
+    pro: () => hooks.toMenu(pro),
+    proSlot: (s) => proSlot(s),
+    proPick: (a) => { const [slot, id] = a.split(':'); Pro.assign(slot, +id); Sound.play('paste'); pro(); },
+    // Empezar (o reintentar) un torneo y ver el cuadro
+    proStart: () => { if (Pro.start()) { Sound.play('charge3'); hooks.toMenu(proCup); } else hooks.toMenu(pro); },
+    proCup: () => hooks.toMenu(proCup),
+    proRival: () => proRivalSheet(),
+    proPlay: () => hooks.startPro(),
+    proAskQuit: () => confirmBox('¿Abandonar la Pro League?', 'proQuit', 'Abandonar torneo', 'proCup', 'El cuadro se borra. Tu equipo y tus tickets se quedan.'),
+    proQuit: () => { Pro.abandon(); hooks.toMenu(pro); },
+    ticket: () => hooks.toMenu(() => ticket()),
+    prizeTab: (tab) => { Sound.play('page'); ticket(tab); },
+    prizeSel: (id, node) => prizeMark(id, node),
+    redeem: () => redeem(),
+    prizeWear: (id, b) => { Locker.wearNow(id); b.textContent = 'Puesto ✓'; b.disabled = true; },
+    prizeDone: () => (Pro.tickets() ? ticket() : pro()),
   };
 
-  return { init, show, hide, title, hub, result, champion, pause, glints, center, card };
+  return { init, show, hide, title, hub, result, champion, pause, glints, center, card, pro, proCup, proResult };
 })();
 
 // ===== Álbum de cromos: leyendas y selecciones, hoja a hoja =====
@@ -10601,7 +10938,7 @@ const Walkout = (() => {
     return m;
   }
   // ----- Tutorial: el mismo motor en la sala de entrenamiento -----
-  let parked = null;
+  let parked = null, current = null;
   function tutorial(origin) {
     // Si se entra desde un tiempo muerto, el partido se guarda tal cual y se vuelve a él
     if (inMatch && match && !match.drill) parked = match;
@@ -10622,10 +10959,9 @@ const Walkout = (() => {
     $('hud').classList.remove('drill');
     Spark.clear(); Scene.setHot(null); cutOff(); freeze = 0; scenes++;
     const run = Meta.state.run;
-    if (parked && run) {
-      const r = Data.ROUNDS[run.wins];
+    if (parked && current) {
       match = parked; parked = null;
-      Scene.setKits(r.color); venue = r.venue; Scene.build(venue);
+      Scene.setKits(current.color); venue = current.venue; Scene.build(venue);
       match.paused = true; UI.pause();
     } else if (origin === 'play' && run) start();
     else toMenu(UI.title);
@@ -10662,15 +10998,42 @@ const Walkout = (() => {
       us: Meta.squad(), them: Meta.rival(), level: run.wins / (Data.ROUNDS.length - 1), mods: Meta.mods(), cam: Cam,
       onEnd,
     });
+    current = { color: r.color, venue: r.venue, pro: false };
+    enter(r.team, r.name, run.wins + 1);
+  }
+  // Marcador y letreros del partido que empieza
+  function enter(rival, round, number) {
     inMatch = true; freeze = 0; Spark.clear(); scenes++;
-    $('rival').textContent = r.team;
-    $('round').textContent = r.name;
-    romano(run.wins + 1);
+    $('rival').textContent = rival;
+    $('round').textContent = round;
+    romano(number);
     UI.hide();
     $('hud').hidden = false;
   }
+  // Pro League: tu equipo de permanentes contra el rival que marque el cuadro
+  function startPro() {
+    const cup = Pro.cup(), r = Pro.ROUNDS[cup.round], foe = Pro.foe();
+    Scene.setKits(foe.color);
+    venue = r.venue; Scene.build(venue);
+    const number = cup.round + 1;
+    const onEnd = (w) => {
+      const M = match, squad = Pro.squad();
+      $('hud').hidden = true;
+      Spark.clear();
+      Meta.record(w === 0, M.score, M.stats[0]);
+      const res = Pro.result(w === 0);
+      UI.proResult(res, M, squad);
+      if (res.champion) { Backup.due(); Spark.confetti(150); Sound.jingle('champion'); }
+      else Sound.jingle(w === 0 ? 'win' : 'lose');
+    };
+    match = createMatch({ us: Pro.squad(), them: Pro.foeSquad(), level: 1, tune: r.tune, cam: Cam, onEnd });
+    current = { color: foe.color, venue: r.venue, pro: true };
+    enter(foe.name, r.name, number);
+  }
   UI.init($('screen'), {
-    toMenu, start, tutorial, lastWins: () => lastWins,
+    toMenu, start, startPro, tutorial, lastWins: () => lastWins,
+    // Salir de un partido a medias: a la previa de la run o al cuadro de la Pro League
+    quit: () => toMenu(current && current.pro ? UI.proCup : UI.hub),
     // Jugadores con la mentalidad activada, para el tiempo muerto
     minds: () => (match ? match.teams.flatMap((T) => Object.values(T.p).filter((p) => p.mind).map((p) => ({ name: lastName(p.card), mind: p.mind, rival: T.i === 1 }))) : []),
     resume: () => { UI.hide(); if (match) match.paused = false; },
