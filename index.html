@@ -219,8 +219,10 @@ button.ghost { background: transparent; border-color: rgba(185, 170, 205, .35); 
 .card.r3 { animation: aura 1.8s ease-in-out infinite alternate; }
 @keyframes aura { from { box-shadow: 0 0 12px rgba(255, 205, 70, .65), inset 0 0 0 2px rgba(255, 255, 255, .3); } to { box-shadow: 0 0 26px rgba(255, 130, 220, .8), inset 0 0 0 2px rgba(255, 255, 255, .6); } }
 .glint { position: absolute !important; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: #fff; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); pointer-events: none; z-index: 2 !important; opacity: 0; animation: twinkle 2.4s var(--d) ease-in-out infinite; }
-/* Móvil flojo (lo decide src/perf.js): los brillos de las cartas se quedan quietos, que obligan a repintar sin parar */
+/* Modo ligero: los brillos de las cartas se quedan quietos, que obligan a repintar sin parar */
 .lite .r1 > .sheen, .lite .r2 > .foil, .lite .r3 > .foil, .lite .card.r3, .lite .r3 > .stand > .disc { animation: none; }
+/* Tiempo muerto: que «Modo ligero: sí» quepa en una línea también en pantallas estrechas */
+.pair.quick button { min-width: 0; white-space: nowrap; padding-inline: 4px; font-size: clamp(12px, 3.6vw, 15px); }
 @keyframes twinkle { 0%, 55%, 100% { opacity: 0; scale: .2; rotate: 0deg; } 76% { opacity: 1; scale: 1.2; rotate: 45deg; } }
 .card.sel { outline: 3px solid #7ee08a; }
 .c-head { display: flex; justify-content: space-between; align-items: flex-start; z-index: 2 !important; }
@@ -2386,19 +2388,22 @@ const Cam = {
   },
 };
 
-// ===== Modo ligero: si el móvil no da para ir fluido, se pinta con menos puntos y sin adornos caros =====
-// Se decide solo: hace falta ir varios segundos seguidos por debajo de unos 28 fotogramas por segundo (un iPhone en ahorro de batería va a 30 y no cuenta)
+// ===== Modo ligero: para móviles que van a tirones. Lo enciende el jugador desde el menú =====
+// Quita adornos y pinta las capas de encima con menos puntos. No cambia las reglas ni los tiempos.
+// Es un ajuste del aparato: se guarda aparte de la partida y no viaja en la copia de seguridad
 const Perf = (() => {
-  let lite = false, avg = 16, slow = 0, age = 0, heard = null;
-  // «ms»: lo que ha tardado el último fotograma
-  function frame(ms) {
-    if (lite || ms > 500 || document.hidden) return;        // los parones sueltos (cambiar de app) no cuentan
-    age += ms; avg += (Math.min(ms, 120) - avg) * 0.05;
-    if (age < 1500) return;                                 // el arranque tampoco
-    slow = avg > 36 ? slow + ms : 0;
-    if (slow > 2000) { lite = true; if (heard) heard(); }
+  const KEY = 'spiker.ligero';
+  let lite = false, heard = null;
+  try { lite = localStorage.getItem(KEY) === '1'; } catch (e) { /* sin almacenamiento */ }
+  const apply = () => document.documentElement.classList.toggle('lite', lite);
+  function set(on) {
+    lite = !!on;
+    try { localStorage.setItem(KEY, lite ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
+    apply();
+    if (heard) heard();
   }
-  return { frame, onLite: (fn) => { heard = fn; }, get lite() { return lite; } };
+  apply();
+  return { set, onChange: (fn) => { heard = fn; }, get lite() { return lite; }, get label() { return 'Modo ligero: ' + (lite ? 'sí' : 'no'); } };
 })();
 
 // ===== Motor del partido (sin DOM): rotaciones 5-1, fases de juego y movimiento =====
@@ -4987,18 +4992,18 @@ const Sprites = (() => {
     return { c, ax, ay };
   }
 
-  // Fabricar un muñeco cuesta. En pleno partido («lazy») solo se hacen dos por fotograma; mientras llega su turno
-  // vale el mismo muñeco en el tamaño de al lado, que se lleva dos o tres puntos. Así no hay tirones
+  // Fabricar un muñeco cuesta. En modo ligero y en pleno partido («live») se hacen dos por fotograma como mucho:
+  // mientras llega su turno vale el mismo en el tamaño de al lado
   let made = 0;
   const tick = () => { made = 0; };
-  function get(look, kit, num, pose, view, flip, scale, time = 0, lazy = false) {
+  function get(look, kit, num, pose, view, flip, scale, time = 0, live = false) {
     const s = Math.max(0.5, Math.round(scale * 20) / 20);
     const frame = kit.anim ? Math.floor(time * 8) % 8 : 0;
     const base = `${look.skin}${look.hair}${look.style}${look.band ? 1 : 0}${look.coach ? 'P' : ''}${look.leg || ''}|${kit.jersey}${kit.trim}${kit.id || ''}|${frame}|${num}|${pose}|${view}|${flip ? 1 : 0}|`;
     const key = base + s;
     let v = cache.get(key);
     if (!v) {
-      if (lazy && made >= 2) {
+      if (live && Perf.lite && made >= 2) {
         for (const d of [1, -1, 2, -2]) {
           const near = cache.get(base + Math.round(s * 20 + d) / 20);
           if (near) return near;
@@ -5578,7 +5583,7 @@ const Spark = (() => {
     if (!trail) return;
     const a = trail.last || { x, y };
     if (trail.plain) { smoke(a, x, y, calm ? 1 : 2); trail.last = { x, y }; return; }
-    for (let i = 0; i < (calm ? 2 : 7); i++) {
+    for (let i = 0; i < (calm ? 2 : Perf.lite ? 3 : 7); i++) {
       const u = Math.random();
       add({ x: a.x + (x - a.x) * u + rnd(-5, 5), y: a.y + (y - a.y) * u + rnd(-5, 5), vx: rnd(-22, 22), vy: rnd(-22, 22), life: rnd(0.22, 0.5), size: pick([2, 3, 4, 6]), col: pick(trail.pal), drag: 1 });
     }
@@ -5605,7 +5610,7 @@ const Spark = (() => {
     ring(x, y, h.mid, 220, 0.5, 8, 0.03);
     ring(x, y, h.edge, 340, 0.72, 4, 0.1);
     light(h.core, 0.46);
-    if (!calm) rays = { x, y, t: 0.34, max: 0.34, col: h.core, list: Array.from({ length: 34 }, () => ({ a: rnd(0, 6.2832), r: rnd(70, 180), w: rnd(0.003, 0.012) })) };
+    if (!calm && !Perf.lite) rays = { x, y, t: 0.34, max: 0.34, col: h.core, list: Array.from({ length: 34 }, () => ({ a: rnd(0, 6.2832), r: rnd(70, 180), w: rnd(0.003, 0.012) })) };
     announce({ big: h.word, small: speed ? speed + ' km/h' : '', raw: true, pal: h.text, life: 1.3, max: 1.3, size: 33 });
   }
   // La energía se mete en el balón mientras el tiempo casi se para, y revienta
@@ -5616,7 +5621,7 @@ const Spark = (() => {
       add({ type: 'line', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: (-Math.cos(a) * d) / u, vy: (-Math.sin(a) * d) / u, life: u, size: pick([2, 3, 4]), col: pick(h.pal), drag: 0 });
     }
     ring(x, y, h.core, 8, t, 5, 0, 1, 130);
-    if (!calm) veil = { x, y, t: 0.55, max: 0.55 };
+    if (!calm && !Perf.lite) veil = { x, y, t: 0.55, max: 0.55 };
     later.push({ t, fn: () => blast(x, y, kind, speed) });
   }
   // Supergolpe rival: aviso rojo arriba y bordes que laten, sin tapar la zona donde hay que defender
@@ -5646,7 +5651,7 @@ const Spark = (() => {
     const last = comet.pts[comet.pts.length - 1] || { x, y };
     comet.pts.push({ x, y, age: 0 });
     const fire = comet.kind === 'spike';
-    for (let i = 0; i < (calm ? 2 : 9); i++) {
+    for (let i = 0; i < (calm ? 2 : Perf.lite ? 4 : 9); i++) {
       const u = Math.random();
       add({ x: last.x + (x - last.x) * u + rnd(-7, 7), y: last.y + (y - last.y) * u + rnd(-7, 7), vx: rnd(-55, 55), vy: rnd(-55, 55), grav: fire ? -190 : 0, life: rnd(0.25, 0.6), size: pick([2, 3, 4, 5, 7]), col: pick(comet.h.pal), drag: 1.4 });
     }
@@ -5773,7 +5778,7 @@ const Spark = (() => {
     q.font = big;
     const grad = q.createLinearGradient(0, -28 - extra, 0, 4);
     grad.addColorStop(0, w.pal[0]); grad.addColorStop(0.55, w.pal[1]); grad.addColorStop(1, w.pal[2]);
-    q.shadowColor = w.pal[2]; q.shadowBlur = 18 * dpr;
+    q.shadowColor = w.pal[2]; q.shadowBlur = Perf.lite ? 0 : 18 * dpr;      // el halo del rótulo frena justo al golpear
     q.lineWidth = 7; q.strokeStyle = '#1a0a26';
     lines.forEach((l, i) => q.strokeText(l, 0, i * lh - extra));
     q.shadowBlur = 0; q.fillStyle = grad;
@@ -6898,7 +6903,7 @@ const Scene = (() => {
     const legend = Legends.of(p.card);
     if (legend) Legends.aura(g, legend, floor.x, floor.y, scale, M.real, p.z, idx);
     if (p.mind) mindGround(g, p, floor.x, floor.y, scale, M.real);
-    // Reflejo en el parqué (un adorno: en modo ligero no se pinta)
+    // Reflejo en el parqué
     if (!Perf.lite) {
       g.save();
       g.globalAlpha = 0.13;
@@ -8811,7 +8816,7 @@ const UI = (() => {
         ${starStrip()}
         <div class="pair"><button data-act="locker" data-arg="title">${Locker.pix('shirt')} Vestuario</button><button data-act="album" data-arg="title">${Locker.pix('book')} Álbum${Album.hasNew() ? `<span class="badge">${Album.hasNew()}</span>` : ''}</button></div>
         <div class="pair"><button data-act="stats">${Locker.pix('chart')} Estadísticas</button><button data-act="how" data-arg="title">${Locker.pix('help')} Cómo se juega</button></div>
-        <button class="ghost keepsafe" data-act="backup">${Locker.pix('card', 14)} Memory Card</button>
+        <div class="pair"><button class="ghost keepsafe" data-act="backup">${Locker.pix('card', 14)} Memory Card</button><button class="ghost keepsafe" data-act="titleLite" aria-pressed="${Perf.lite}">${Perf.label}</button></div>
       </div>
     </div>`, 'home');
     // La red de la portada es la de la pista (src/arena.js); el rótulo va sin la suya
@@ -9142,7 +9147,7 @@ const UI = (() => {
     show(`<div class="center"><h2>Tiempo muerto</h2>${minds.length ? `<section class="minds" aria-label="Mentalidad">${block('Tu mentalidad', false)}${block('Rival', true)}</section>` : ''}
       <div class="actions"><button class="primary" data-act="resume">Reanudar</button>
       <div class="pair"><button data-act="music">Música: ${Meta.state.meta.noMusic ? 'no' : 'sí'}</button><button data-act="mute">Efectos: ${Meta.state.meta.muted ? 'no' : 'sí'}</button></div>
-      <button data-act="backup">Memory Card</button>
+      <div class="pair quick"><button data-act="lite" aria-pressed="${Perf.lite}">${Perf.label}</button><button data-act="backup">Memory Card</button></div>
       <button data-act="howPause">Cómo se juega</button>
       <button class="ghost" data-act="quit">Salir (el partido volverá a empezar)</button></div></div>`);
   }
@@ -9231,6 +9236,8 @@ const UI = (() => {
     mute: () => { Meta.state.meta.muted = !Meta.state.meta.muted; Meta.save(); Sound.refresh(); pause(); },
     music: () => { Meta.state.meta.noMusic = !Meta.state.meta.noMusic; Meta.save(); Sound.refresh(); pause(); },
     titleMusic: (a, b) => { const off = (Meta.state.meta.noMusic = !Meta.state.meta.noMusic); Meta.save(); Sound.refresh(); b.classList.toggle('off', off); b.setAttribute('aria-pressed', !off); },
+    lite: () => { Perf.set(!Perf.lite); pause(); },
+    titleLite: (a, b) => { Perf.set(!Perf.lite); b.textContent = Perf.label; b.setAttribute('aria-pressed', Perf.lite); },
     quit: () => hooks.toMenu(hub),
   };
 
@@ -9963,6 +9970,7 @@ const Intro = (() => {
   function finish() {
     if (state === 'off') return;
     state = 'off'; cv.hidden = true;
+    for (const k in stages) { stages[k].c.width = 0; delete stages[k]; }   // se sueltan: en el partido no ocupan memoria
     Spark.clear();
     if (done) done();
   }
@@ -10533,10 +10541,10 @@ const Walkout = (() => {
     Scene.build(venue);
     painted = '';
   }
-  // Las capas de encima (al cambiar de tamaño, y si hay que pasar a modo ligero a mitad de partido sin rehacer la pista)
+  // Las capas de encima: al cambiar de tamaño y al poner o quitar el modo ligero (sin rehacer la pista)
   function overlays() {
     if (!cssW || !cssH) return;
-    // Las capas de dibujo nítido no necesitan más de 2×: a 3× hay más del doble de píxeles. Si el móvil va justo, 1,25×
+    // Las capas de dibujo nítido no necesitan más de 2×: a 3× hay más del doble de píxeles. En modo ligero, 1,25×
     ud = Math.min(Perf.lite ? 1.25 : 2, dpr);
     fxui.width = Math.round(cssW * ud); fxui.height = Math.round(cssH * ud);
     fxui.style.width = cssW + 'px'; fxui.style.height = cssH + 'px';
@@ -10559,8 +10567,7 @@ const Walkout = (() => {
   function paint(M, dt) {
     Scene.draw(g, M, dt);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
-    // El resplandor es lo primero que se quita en un móvil flojo: mezclar en «screen» toda la pantalla cuesta
-    if (!Perf.lite) {
+    if (!Perf.lite) {                 // el resplandor de los focos
       Scene.glow(gg, M, glowC.width, glowC.height);
       g.globalCompositeOperation = 'screen'; g.imageSmoothingEnabled = true;
       g.drawImage(glowC, 0, 0, game.width, game.height);
@@ -11088,7 +11095,6 @@ const Walkout = (() => {
   }
   function loop(ts) {
     soundtrack();
-    if (last) Perf.frame(ts - last);
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
     last = ts;
     let M = match;
@@ -11126,7 +11132,7 @@ const Walkout = (() => {
   Scene.setKits('#c8453c');
   Locker.apply();
   resize();
-  Perf.onLite(() => { document.documentElement.classList.add('lite'); overlays(); });
+  Perf.onChange(() => { overlays(); painted = ''; });
   if (window.ResizeObserver) new ResizeObserver(() => { const r = stage.getBoundingClientRect(); if (Math.abs(r.width - cssW) > 1 || Math.abs(r.height - cssH) > 1) resize(); }).observe(stage);
   else window.addEventListener('resize', resize);
   demo = makeDemo();
