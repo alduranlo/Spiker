@@ -2476,7 +2476,7 @@ function createMatch(cfg) {
     wing: 1.55, mid: 1.35, blockCae: 0.3, // antes 2,1 · 1,8 (y 0,5)
   };
   // Ajustes de dificultad del tramo final
-  const K = { rblk: 0.26, def: 0.13, supDig: 0.1, perf: 0.6, tool: 0.35, tw: [0.092, 0.052], utw: 0.73, dig: [0.66, 0.25], rset: 0.34, rfull: 0.54, punch: 8, hit: 0, floor: 0.28, ew: 0.87, ...cfg.tune };
+  const K = { rblk: 0.26, def: 0.13, supDig: 0.1, lead: [0.17, 0.14], tail: [0.17, 0.15], bite: 1, tool: 0.35, tw: [0.092, 0.052], utw: 0.73, dig: [0.66, 0.25], rset: 0.46, rsetX: 0.12, rfull: 0.76, punch: 8, hit: 0, floor: 0.28, ew: 0.87, ...cfg.tune };
 
   const M = {
     drill: !!cfg.drill,
@@ -2495,6 +2495,8 @@ function createMatch(cfg) {
     return T;
   }
   const teams = [makeTeam(0, cfg.us), makeTeam(1, cfg.them)];
+  // Tus últimos remates (por qué carril fueron): el rival los estudia
+  const habit = [];
   M.teams = teams;
 
   // ----- Rotación y líbero -----
@@ -2699,8 +2701,8 @@ function createMatch(cfg) {
     if (!A || A.done) return;
     if (A.released) return fire(A);
     // Margen para llegar tarde: el balón sigue cayendo un instante
-    const late = 0.28 * M.scale, b = M.ball;
-    fly({ x: b.x, y: b.y, z: b.z - 0.55 }, late, 0.05);
+    const late = 0.34 * M.scale, b = M.ball;
+    fly({ x: b.x, y: b.y, z: b.z - 0.65 }, late, 0.05);
     after(late, () => fire(A));
   }
   function fire(A) {
@@ -2708,10 +2710,17 @@ function createMatch(cfg) {
     A.done = true;
     if (A.kind === 'serve') doServe(A); else doAttack(A);
   }
+  // Margen del golpe perfecto, en segundos reales antes y después del contacto: es justo lo que se ve en verde.
+  // Dura unos 0,3 s: más de lo que se tarda en reaccionar al destello y levantar el dedo
+  const lead = () => lerp(K.lead[0], K.lead[1]), tail = () => lerp(K.tail[0], K.tail[1]);
+  const since = (A) => (M.t - A.tc) / M.scale;
+  M.sweet = () => { const A = M.aim; if (!A || A.done) return false; const e = since(A) / A.win; return e >= -lead() && e <= tail(); };
+  // Segundos que faltan para que se ponga verde
+  M.sweetIn = () => (M.aim ? -since(M.aim) - lead() * M.aim.win : 0);
   function timing(A) {
     if (!A || !A.released) return 'miss';
-    const e = Math.abs(A.err) / A.win;
-    return e <= 0.06 * lerp(1, K.perf) ? 'perfect' : e <= 0.12 ? 'good' : e <= 0.22 ? 'ok' : 'bad';
+    const e = A.err / A.win;
+    return e >= -lead() && e <= tail() ? 'perfect' : Math.abs(e) <= 0.23 ? 'good' : Math.abs(e) <= 0.32 ? 'ok' : 'bad';
   }
   M.release = (aim) => {
     const A = M.aim;
@@ -2750,7 +2759,7 @@ function createMatch(cfg) {
     act(p, sup);
     M.stats[S.i].srvN++;
     const power = stat(p, 'saq') + (sup ? 10 : 0) + { perfect: 12, good: 4, ok: -5, bad: -14 }[q] + (p.card.trait === 'canon' ? 9 : 0);
-    const sc = { perfect: 0.15, good: 0.4, ok: 0.85, bad: 1.6 }[q];
+    const sc = { perfect: user ? 0 : 0.15, good: 0.4, ok: 0.85, bad: 1.6 }[q];
     let tx = aim.x + gauss() * sc * 0.7, d = aim.d + gauss() * sc;
     const pErr = sup ? 0 : user ? { good: 0.07, ok: 0.14, bad: 0.45 }[q] : (0.13 - 0.08 * L) * (1 - 0.6 * X);
     let net = false;
@@ -2792,7 +2801,10 @@ function createMatch(cfg) {
     const p = T.p[best];
     const dist = Math.hypot(p.x - inc.x, p.y - inc.y);
     const lx = T.sx * inc.x, d = T.sy * inc.y;
-    go(p, lx, Math.min(10.3, d + 0.3), inc.dur * 0.8);
+    const fooled = inc.tip !== undefined && rand() < inc.tip;
+    // Si la finta les sorprende, se quedan a medio camino
+    if (fooled) go(p, (T.sx * p.x + lx) / 2, (T.sy * p.y + d) / 2, inc.dur * 0.9);
+    else go(p, lx, Math.min(10.3, d + 0.3), inc.dur * 0.8);
     if (inc.kind !== 'serve') {
       // Los compañeros acompañan la trayectoria para apoyar
       for (const s of [R.bOH, R.bDS, R.bRS]) {
@@ -2809,7 +2821,8 @@ function createMatch(cfg) {
       after(inc.dur, () => resolveReceive(ti, best, inc.auto || (M.mini && M.mini.grade) || '=', inc, dist));
     } else {
       M.mini = null;
-      let g = aiReceive(p, inc, dist);
+      let g = inc.tip === undefined ? aiReceive(p, inc, dist) : fooled ? '=' : rand() < 0.35 + 0.35 * L ? '+' : '!';
+      if (inc.tip !== undefined && !fooled) after(inc.dur, () => toast('Te leen la finta', 'bad'));
       // Un saque fuerte no se clava tan fácil: el rival se tira en plancha y muchas veces lo levanta, mal
       const saved = g === '=' && inc.kind === 'serve' && rand() < lerp(K.dig[0], K.dig[1]);
       if (saved) { g = '-'; after(inc.dur * 0.7, () => pose(p, 'dive', inc.dur * 0.3 + 0.5)); }
@@ -2818,10 +2831,11 @@ function createMatch(cfg) {
   }
   function aiReceive(p, inc, dist) {
     const rec = stat(p, 'rec');
-    const reach = inc.kind === 'serve' ? 5 : (1.4 + rec / 80 + (inc.soft || inc.kind === 'free' ? 2 : 0)) * (inc.sup ? lerp(0.8, 1) : inc.strong ? lerp(0.9, 1) : 1);
+    const reach = inc.kind === 'serve' ? 5 : (1.4 + rec / 80 + (inc.soft || inc.kind === 'free' ? 2 : 0)) * (inc.sup ? lerp(0.8, 0.93) : inc.strong ? lerp(0.9, 1) : 1);
+    const bite = K.bite * (inc.kind === 'attack' && inc.sup ? lerp(0.1, 0.05) : 0);
     if (dist > reach && rand() > 0.1) return '=';
     const base = inc.kind === 'serve' ? 0.3 : inc.kind === 'free' ? 0.7 : inc.soft ? 0.32 : 0;
-    const q = base + (rec - inc.power + (inc.kind === 'attack' ? 6 : 0)) / 120 + gauss() * 0.17 - Math.max(0, dist - 1) * 0.06 + (L - 0.45) * (inc.kind === 'attack' ? 0.24 : 0.14) - (inc.sup && inc.kind === 'serve' ? lerp(0.07, 0) : 0) + (K.def + (inc.sup ? K.supDig : 0)) * X - Math.max(0, M.touches - 6) * 0.045;
+    const q = base + (rec - inc.power + (inc.kind === 'attack' ? 6 : 0)) / 120 + gauss() * 0.17 - Math.max(0, dist - 1) * 0.06 + (L - 0.45) * (inc.kind === 'attack' ? 0.24 : 0.14) - (inc.sup && inc.kind === 'serve' ? lerp(0.07, 0) : 0) + (K.def + (inc.sup ? K.supDig : 0)) * X - Math.max(0, M.touches - 6) * 0.045 - bite;
     return q > 0.3 ? '#' : q > 0.17 ? '+' : q > 0.03 ? '!' : q > -0.1 ? '-' : '=';
   }
   function startMini(p, inc, dist) {
@@ -3019,7 +3033,7 @@ function createMatch(cfg) {
     // La calidad de la colocación: la tuya sale del momento en que decides; la del rival, de su colocador
     let setQ = S.q;
     if (T.i === 1) {
-      const r = rand(), pp = clamp(K.rset + 0.2 * L + 0.24 * X + (col - 70) / 300, 0.08, 0.72);
+      const r = rand(), pp = clamp(K.rset + 0.2 * L + K.rsetX * X + (col - 70) / 300, 0.2, 0.76);
       setQ = r < pp ? '#' : r < pp + 0.45 + 0.25 * L ? '+' : '!';
     }
     const tier = tierOf(g, setQ), potent = tier > 0;
@@ -3050,13 +3064,19 @@ function createMatch(cfg) {
     // Colocación perfecta: el bloqueo llega tarde. Al central rival aún le salta uno, pero a destiempo
     let late = false;
     if (perfectSet) {
-      if (choice === 'cen' && D.i === 1 && n > 0) { late = true; n = 1; } else n = Math.max(0, n - 1);
+      if (D.i === 1 && n > 0) { late = true; n = choice === 'cen' ? 1 : Math.max(1, n - 1); } else n = Math.max(0, n - 1);
     }
     if (D.i === 0) n = Math.max(1, n); // siempre hay a quién dirigir
     if (DR) n = 0;
     const ax = w.x, out = Math.sign(ax) || 1;
     // El rival decide solo qué tapa; el tuyo espera a tu gesto
-    const side = D.i === 0 ? 0 : isWing(ax) ? (rand() < 0.45 ? out : -out) : rand() < 0.5 ? -1 : 1;
+    let side = D.i === 0 ? 0 : isWing(ax) ? (rand() < 0.45 ? out : -out) : rand() < 0.5 ? -1 : 1;
+    // Si repites carril, van a por él (más cuanto mejor es el rival)
+    if (D.i === 1) {
+      const [a, b] = isWing(ax) ? ['linea', 'diagonal'] : ['izq', 'der'];
+      const na = habit.filter((h) => h === a).length, nb = habit.filter((h) => h === b).length;
+      if (Math.abs(na - nb) >= 2 && rand() < 0.35 + 0.4 * L) side = isWing(ax) ? (na > nb ? out : -out) : na > nb ? -1 : 1;
+    }
     const lock = Math.max(0.05, dur - 0.24);
     // «lockAt» es el momento justo de saltar: el balón llega a la red cuando están en lo más alto
     const blk = { side, ax, wing: isWing(ax), t0: M.t, lockAt: M.t + lock, locked: false, timing: null, tend: tendency(p.card), time: dur * 0.92, late };
@@ -3111,9 +3131,8 @@ function createMatch(cfg) {
   };
 
   // Las dos zonas entre las que elige el bloqueo, en metros del mundo
-  M.blockZones = () => {
-    const atk = M.atk;
-    if (!atk || M.phase !== 'attack' || !atk.blockers.length) return null;
+  M.blockZones = () => (M.atk && M.phase === 'attack' && M.atk.blockers.length ? zonesOf(M.atk) : null);
+  function zonesOf(atk) {
     const sy = teams[1 - atk.team].sy, ax = atk.block.ax, k = Math.sign(ax) || 1;
     const zone = (side, name, pts, at) => ({ side, name, pts: pts.map(([x, d]) => [x, sy * d]), at: [at[0], sy * at[1]] });
     if (atk.block.wing) return [
@@ -3124,6 +3143,18 @@ function createMatch(cfg) {
       zone(-1, 'Izquierda', [[-4.5, 0.25], [ax - 0.1, 0.25], [ax - 0.1, 9], [-4.5, 9]], [(ax - 4.5) / 2, 4.5]),
       zone(1, 'Derecha', [[ax + 0.1, 0.25], [4.5, 0.25], [4.5, 9], [ax + 0.1, 9]], [(ax + 4.5) / 2, 4.5]),
     ];
+  };
+  // ¿Cae ese punto dentro de la zona pintada de rojo? Lo usan el remate y la diana
+  M.blocked = (x, d) => {
+    const atk = M.atk;
+    if (!atk || atk.team !== 0 || !atk.blockers.length || !atk.block.side) return false;
+    const z = zonesOf(atk).find((o) => o.side === atk.block.side);
+    if (!z) return false;
+    const px = clamp(x, -4.45, 4.45), py = teams[1].sy * clamp(d, 0.3, 8.95), P = z.pts;
+    let inside = false;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++)
+      if (P[i][1] > py !== P[j][1] > py && px < ((P[j][0] - P[i][0]) * (py - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) inside = !inside;
+    return inside;
   };
   // Lado que corresponde a un punto de nuestro campo
   M.blockSideAt = (x) => {
@@ -3183,7 +3214,7 @@ function createMatch(cfg) {
     let q, aim;
     if (user) { q = timing(A); aim = (A && A.aim) || { x: 0, d: 6 }; }
     else {
-      const base = 0.04 + 0.1 * L + 0.36 * X, pp = atk.tier ? Math.max(base, K.rfull + 0.1 * L) : base;
+      const base = 0.04 + 0.1 * L + 0.36 * X, pp = atk.tier ? Math.max(base, K.rfull) : base;
       const r = rand();
       q = r < pp ? 'perfect' : r < Math.max(pp + 0.3, 0.74 + 0.14 * L) ? 'good' : r < 0.95 + 0.03 * L ? 'ok' : 'bad';
       aim = aiAim(D, atk.blockers, M.ball, atk.block, q === 'perfect', q === 'perfect' || q === 'good');
@@ -3199,6 +3230,7 @@ function createMatch(cfg) {
       return drop(() => endPoint(D.i, 'Sin rematar'));
     }
     // Sin pase ni colocación perfectos, ni el mejor golpe pasa de ser un buen golpe
+    const clean = user && q === 'perfect'; // soltado en verde: va exactamente donde marca la línea
     const held = q === 'perfect' && !atk.tier && !aim.tip;
     if (held) q = 'good';
     const sup = q === 'perfect' && !aim.tip && atk.tier === 2;
@@ -3211,16 +3243,16 @@ function createMatch(cfg) {
       + (p.card.trait === 'martillo' ? 8 : 0) - (atk.grade === '-' ? 6 : 0) + (user || DR ? 0 : K.punch * (1 - X) + K.hit);
     if (user) {
       const side = A.err < 0 ? 'pronto' : 'tarde';
-      if (held) toast('Buen golpeo, pero sin ataque fuerte', '');
+      if (held) toast('Golpeo perfecto', 'gold');
       else if (q !== 'perfect') toast({ good: 'Buen golpeo', ok: 'Algo ' + side, bad: 'Muy ' + side }[q], q === 'bad' ? 'bad' : '');
     }
     fx(aim.tip ? 'bump' : q === 'perfect' ? 'smash' : 'spike');
     if (sup) signature(T.i, p, 'spike');
     if (sup) spark('spike', { sup: true, rival: !user, speed: kmh('spike', power) });
     else if (strong) spark('strong', { rival: !user, speed: kmh('spike', power) });
-    else if (user && q === 'perfect') spark('spike');
+    else if (user && clean) spark('spike');
     // Entrenando, el balón va más donde apuntas
-    const sc = { perfect: 0.1, good: 0.35, ok: 0.75, bad: 1.5 }[q] * (DR ? 0.55 : user ? 1 : 0.8);
+    const sc = clean ? 0 : { perfect: 0.1, good: 0.35, ok: 0.75, bad: 1.5 }[q] * (DR ? 0.55 : user ? 1 : 0.8);
     const tx = aim.x + gauss() * sc * 0.8, td = aim.d + gauss() * sc;
     if (td < 0.3 || (q === 'bad' && rand() < (user ? 0.4 : (0.42 - 0.3 * L) * (1 - 0.6 * X)))) {
       fly({ x: (b.x + tx) / 2, y: T.sy * 0.12, z: 2.05 }, 0.2, 0);
@@ -3240,7 +3272,14 @@ function createMatch(cfg) {
       fly(to, 0.85, apexFor(to, 1.0, 3.0));
       after(0.3, () => formBase(T));
       if (Math.abs(tx) > 4.6) { after(0.85, () => { M.stats[T.i].err++; M.stats[T.i].atkE++; feel(p, false); endPoint(D.i, 'Finta fuera'); }); return; }
-      receive(D.i, { kind: 'attack', power: 40, x: to.x, y: to.y, dur: 0.85, exclude: atk.blockers });
+      let kill;
+      if (user) {
+        const seen = habit.filter((h) => h === 'finta').length;
+        kill = clamp(0.32 - 0.12 * L - 0.08 * seen + (clean ? 0.07 : 0) - (q === 'bad' ? 0.1 : 0), 0.04, 0.4);
+        habit.push('finta'); if (habit.length > 10) habit.shift();
+      }
+      // Contra la tuya defienden todos, también quien acaba de saltar al bloqueo
+      receive(D.i, { kind: 'attack', power: 40, x: to.x, y: to.y, dur: 0.85, exclude: user ? [] : atk.blockers, tip: kill });
       return;
     }
     const ty = D.sy * td;
@@ -3254,7 +3293,10 @@ function createMatch(cfg) {
         if (near === null || Math.abs(o.x - xc) < Math.abs(near - xc)) near = o.x;
       }
       const lane = laneOf(blk.ax, tx);
-      const read = blk.side === 0 ? 0 : lane === blk.side ? 1 : -1;
+      // En tu remate decide la zona roja; en el suyo, el carril que has elegido tapar
+      const red = user && M.blocked(tx, td);
+      const read = blk.side === 0 ? 0 : (user ? red : lane === blk.side) ? 1 : -1;
+      if (user) { habit.push(blk.wing ? (lane === (Math.sign(blk.ax) || 1) ? 'linea' : 'diagonal') : lane < 0 ? 'izq' : 'der'); if (habit.length > 10) habit.shift(); }
       const base = 0.4 + (blo - power) / 90 + (n - 1) * 0.1 + { perfect: -0.2, good: -0.07, ok: 0.07, bad: 0.2 }[q] - (p.card.trait === 'vuelo' ? 0.1 : 0);
       let pb = read > 0 ? clamp(base + 0.12, 0.12, 0.82) : read < 0 ? clamp(base - 0.4, 0.03, 0.2) : clamp(base - 0.2, 0.05, 0.55);
       // Solo se puede tocar lo que cruza la red por donde hay manos: un balón por el hueco pasa limpio
@@ -3263,10 +3305,12 @@ function createMatch(cfg) {
       // El bloqueo rival también adivina de vez en cuando, aunque haya elegido otro lado
       if (user && Math.abs(xc - near) < 1.3) pb = Math.max(pb, (K.rblk + 0.1 * L) * { perfect: 0.75, good: 1, ok: 1.2, bad: 1.35 }[q] * (p.card.trait === 'vuelo' ? 0.75 : 1));
       if (blk.late) pb *= 0.5;
+      // Rematar contra las manos se paga: casi siempre la tocan, y más cuanto peor llegues
+      if (red) pb = clamp({ perfect: 0.88, good: 0.93, ok: 0.96, bad: 0.98 }[q] + (blo - power) / 320 + (n - 2) * 0.04 - (sup ? 0.08 : strong ? 0.04 : 0) - (p.card.trait === 'vuelo' ? 0.07 : 0), 0.55, 0.98) * (blk.late ? 0.9 : 1) * (0.9 + 0.1 * Math.min(1, L * 2));
       // Tu salto manda: clavado sube mucho la opción de tocarla; a destiempo, casi pasa; sin saltar no hay bloqueo
       const jt = D.i === 0 ? blk.timing || '=' : null;
       if (jt && pb > 0) pb = jt === '#' ? (read < 0 ? clamp(pb + 0.12, 0, 0.36) : clamp(pb + 0.28, 0.36, 0.92)) : jt === '+' ? clamp(pb + 0.06, 0, 0.85) : pb * { '!': 0.6, '-': 0.3, '=': 0 }[jt];
-      if (rand() < pb) return blockTouch(T, D, atk, clamp(xc, near - 0.45, near + 0.45), q, read, sup, jt);
+      if (rand() < pb) return blockTouch(T, D, atk, clamp(xc, near - 0.45, near + 0.45), q, read, sup, jt, red, strong);
       if (D.i === 0 && read < 0 && jt !== '=') {
         const k = Math.sign(blk.ax) || 1;
         toast(blk.wing ? (lane === k ? 'Te la tira por la línea' : 'Te la tira en diagonal') : 'Gira al otro lado', 'bad');
@@ -3280,11 +3324,14 @@ function createMatch(cfg) {
     if (out) { after(dur, () => { fx('floor'); if (sup) impact('spike', true, !user); M.stats[T.i].err++; M.stats[T.i].atkE++; feel(p, false); endPoint(D.i, 'Ataque fuera'); }); return; }
     receive(D.i, { kind: 'attack', power, sup, strong, x: to.x, y: to.y, dur, exclude: atk.blockers });
   }
-  function blockTouch(T, D, atk, xc, q, read, sup, jt) {
-    const r = rand(), tool0 = Math.max(0.03, (sup ? (D.i === 0 && read > 0 ? 0.4 : T.i === 0 ? lerp(0.6, K.tool) : 0.6) : { perfect: 0.34, good: 0.22, ok: 0.13, bad: 0.06 }[q]) - (D.i === 0 && read > 0 ? 0.09 : 0));
+  function blockTouch(T, D, atk, xc, q, read, sup, jt, red, strong) {
+    const r = rand(), base0 = Math.max(0.03, (sup ? (D.i === 0 && read > 0 ? 0.4 : T.i === 0 ? lerp(0.6, K.tool) : 0.6) : { perfect: 0.34, good: 0.22, ok: 0.13, bad: 0.06 }[q]) - (D.i === 0 && read > 0 ? 0.09 : 0));
+    // Contra la zona roja el block-out es raro: lo normal es que te la devuelvan al suelo
+    const tool0 = red ? (sup ? 0.14 : strong ? 0.1 : { perfect: 0.08, good: 0.05, ok: 0.03, bad: 0.02 }[q]) : base0;
     // Con el salto clavado las manos van por delante: cuesta más que la saquen fuera y caen más puntos
     const tool = jt === '#' ? tool0 * 0.55 : tool0;
-    const stuff = T.i === 0 ? (sup ? 0.3 : 0.6) : (sup ? (read > 0 ? 0.25 : 0.15) : 0.4) + ({ '#': 0.18, '+': 0.04, '!': -0.1, '-': -0.2, '=': -0.25 }[jt] || 0);
+    // Fuera de la zona roja un roce casi nunca te cierra: sale fuera o sigue en juego
+    const stuff = red ? (sup ? 0.68 : strong ? 0.76 : 0.82) + 0.08 * L : T.i === 0 ? (sup ? 0.1 : 0.2) : (sup ? (read > 0 ? 0.25 : 0.15) : 0.4) + ({ '#': 0.18, '+': 0.04, '!': -0.1, '-': -0.2, '=': -0.25 }[jt] || 0);
     fly({ x: xc, y: D.sy * 0.25, z: 2.75 }, 0.12, 0);
     after(0.12, () => {
       fx('block');
@@ -3300,7 +3347,9 @@ function createMatch(cfg) {
       } else if (r < tool + stuff) {
         const to = { x: clamp(xc + U(-1, 1), -4, 4), y: T.sy * U(0.8, 2.4), z: 0.15 };
         // A ti te toca salvarla; el rival se cubre solo
-        if (T.i === 0) return trySave(T, D, atk, to);
+        // Contra la zona roja, parte de los bloqueos caen a plomo: no hay quien llegue (más cuanto peor le pegues)
+        const dead = red && rand() < { perfect: 0.38, good: 0.48, ok: 0.62, bad: 0.78 }[q] * (sup ? 0.7 : 1) * (0.8 + 0.2 * Math.min(1, L * 2));
+        if (T.i === 0 && !dead) return trySave(T, D, atk, to, red);
         let cov = null, cd = 9;
         for (const s of lineup(T)) {
           if (s === atk.slot) continue;
@@ -3340,7 +3389,7 @@ function createMatch(cfg) {
     endPoint(D.i, '¡Bloqueo!');
   }
   // Te han parado en seco: queda un instante para meter la mano antes de que toque el suelo
-  function trySave(T, D, atk, to) {
+  function trySave(T, D, atk, to, red) {
     let cov = null, cd = 1e9;
     for (const s of lineup(T)) {
       if (s === atk.slot) continue;
@@ -3348,7 +3397,8 @@ function createMatch(cfg) {
       if (d < cd) { cd = d; cov = s; }
     }
     const c = T.p[cov];
-    const dur = 0.4, realW = PACE.save - 0.2 * L;
+    // Si te la has buscado rematando contra el bloqueo, queda menos tiempo y menos margen
+    const dur = 0.4, realW = (PACE.save - 0.2 * L) * (red ? 0.78 : 1);
     M.phase = 'receive'; M.possession = T.i; M.scale = dur / realW;
     fly(to, dur, 0.12);
     go(c, T.sx * to.x * 0.95, T.sy * to.y, dur * 0.9);
@@ -3356,8 +3406,8 @@ function createMatch(cfg) {
     const sp = cam.proj(to.x, to.y, 0.35), asp = cam.H / cam.W;
     const at = { u: clamp(sp.x / cam.W, 0.15, 0.85), v: clamp(sp.y / cam.W, asp * 0.42, asp * 0.83) };
     M.mini = {
-      save: true, t0: M.t, ti: M.t + dur * 0.9, start: at, end: at, r: 0.105 * (1 + mods.circle) * (c.card.trait === 'iman' ? 1.18 : 1),
-      tw: 0.105 * (1 + mods.window * 0.5) * (0.85 + stat(c, 'rec') / 400), hard: 1, sup: false, accel: 1, wob: 0, ph: 0, grade: null, tap: null,
+      save: true, t0: M.t, ti: M.t + dur * 0.9, start: at, end: at, r: 0.105 * (red ? 0.84 : 1) * (1 + mods.circle) * (c.card.trait === 'iman' ? 1.18 : 1),
+      tw: 0.105 * (red ? 0.72 : 1) * (1 + mods.window * 0.5) * (0.85 + stat(c, 'rec') / 400), hard: 1, sup: false, accel: 1, wob: 0, ph: 0, grade: null, tap: null,
       label: '¡SÁLVALA!',
     };
     fx('stuffed');
@@ -3834,9 +3884,9 @@ const Pro = (() => {
   ];
   // Aquí no hay rival fácil: la máquina juega a tope desde cuartos y cada ronda aprieta más
   const ROUNDS = [
-    { name: 'Cuartos de final', short: 'Cuartos', ovr: 95, venue: 5, tune: {} },
-    { name: 'Semifinal', short: 'Semis', ovr: 97, venue: 6, tune: { hit: 2, def: 0.14, utw: 0.72 } },
-    { name: 'Final Pro League', short: 'Final', ovr: 99, venue: 7, tune: { hit: 3, def: 0.16, utw: 0.7, rset: 0.36 } },
+    { name: 'Cuartos de final', short: 'Cuartos', ovr: 95, venue: 5, tune: { utw: 0.77 } },
+    { name: 'Semifinal', short: 'Semis', ovr: 97, venue: 6, tune: { hit: 1, def: 0.12, utw: 0.76 } },
+    { name: 'Final Pro League', short: 'Final', ovr: 99, venue: 7, tune: { hit: 2, def: 0.13, utw: 0.75, rset: 0.46 } },
   ];
 
   const data = () => {
@@ -7655,7 +7705,7 @@ const Tutorial = (() => {
     ], outro: ['bien', '¡Qué muñecas! Un truco: si decides <b>justo al cerrarse el anillo</b>, la colocación es perfecta y el remate sale más fuerte.'] },
     { title: 'Remate', goal: 2, slow: 1.6, intro: [
       ['explica', 'Lección tres: <b>la jugada entera</b>. Recibe, coloca y remata. ¿Ves esas botellas en las esquinas?'],
-      ['pita', 'Para rematar, <b>arrastra hacia la botella</b> y <b>suelta cuando el anillo se cierre</b>. ¡Quiero dos esquinas al suelo!'],
+      ['pita', 'Para rematar, <b>arrastra hacia la botella sin levantar el dedo</b> y <b>suelta cuando veas el destello verde sobre tu dedo</b>. ¡Quiero dos esquinas al suelo!'],
     ], outro: ['bien', '¡Vaya puntería! Las botellas las recoges tú luego. Queda lo más importante delante de la red.'] },
     { title: 'Bloqueo', goal: 3, slow: 1.35, intro: [
       ['explica', 'Lección cuatro: <b>el bloqueo</b>. Mi ayudante remata desde tu derecha y el lanzabalones le coloca.'],
@@ -7803,7 +7853,7 @@ const Tutorial = (() => {
     wrong(opt) { react('pita', `¡Esa no! Te he pedido ${WANT_NAME[this.want]}.`, 'bad', 3); },
     dead(reason) {
       if (reason === 'Sin colocar') { react('pita', '¡Que se te cae! Haz el gesto mientras el balón va en el aire.', 'bad'); return result(false); }
-      if (reason === 'A la red') { react('explica', '¡A la red! Suelta a tiempo y apunta un poco más largo.', 'bad'); return result(false); }
+      if (reason === 'A la red') { react('explica', '¡A la red! Suelta en verde y apunta un poco más largo.', 'bad'); return result(false); }
       // Balón al suelo en el primer toque
       lost++;
       const why = lateness(), tip = why === 'pronto' ? 'Espera a que el anillo encaje.' : why === 'tarde' ? 'Un pelín antes.' : M.toast && /círculo/.test(M.toast.text) ? 'Toca dentro del círculo.' : 'Toca el círculo cuando encaje el anillo.';
@@ -7816,7 +7866,7 @@ const Tutorial = (() => {
         react('bien', set === '#' ? '¡Colocación perfecta!' : '¡Eso es!', 'good', 1.8);
         return result(true);
       }
-      if (q === 'miss') { react('pita', '¡Hay que golpear! Arrastra y levanta el dedo cuando se cierre el anillo.', 'bad', 3.2); return result(false); }
+      if (q === 'miss') { react('pita', '¡Hay que golpear! Arrastra y levanta el dedo cuando veas el destello.', 'bad', 3.2); return result(false); }
       const c = hit(x, y);
       if (c) { react('bien', ['¡Toma botellazo!', '¡Pleno! A recoger se ha dicho.'][score % 2], 'good'); return result(true); }
       const out = Math.abs(x) > 4.5 || Math.abs(y) > 9;
@@ -8047,7 +8097,7 @@ const Tutorial = (() => {
     const S = M.set;
     if (M.phase === 'receive') return M.mini && !M.mini.grade ? 'Toca el círculo cuando el anillo encaje' : '';
     if (M.phase === 'set' && S && !S.choice) return D.want ? { izq: 'Desliza ← · a la punta', cen: 'Dos toques · al central', pipe: 'Desliza ↑ · pipe', der: 'Desliza → · al opuesto' }[D.want] : 'Coloca: ← punta · ↑ pipe · dos toques central · → opuesto';
-    if (M.phase === 'attack' && M.aim && !M.aim.released) return 'Arrastra hacia las botellas y suelta al cerrarse el anillo';
+    if (M.phase === 'attack' && M.aim && !M.aim.released) return 'Apunta a las botellas y suelta con el destello';
     if (M.phase === 'attack' && M.atk && M.atk.team === 1 && !M.atk.block.locked) return M.atk.block.side ? 'Desliza ↑ para saltar cuando esté verde' : 'Toca línea o diagonal en tu pista';
     return '';
   }
@@ -9420,10 +9470,10 @@ const UI = (() => {
       <ol class="how">
         <li><b>Recepción y defensa</b><span><u>Recepción</u> es el primer toque tras un saque rival; <u>defensa</u>, tras un ataque. En las dos aparece un círculo que se mueve. Tócalo en el centro justo cuando el anillo blanco encaje. Si sale <u>aviso rojo</u> es un ataque extra fuerte o un supersaque rival: el anillo acelera y hay mucho menos margen.</span></li>
         <li><b>Colocación</b><span>Desliza <u>izquierda</u> (punta), <u>derecha</u> (opuesto) o <u>arriba</u> (pipe). <u>Dos toques</u> para el central. Si decides justo al cerrarse el anillo, la colocación es perfecta. Si no haces ningún gesto, el balón cae y es punto del rival.</span></li>
-        <li><b>Saque y remate</b><span>Arrastra hacia la zona del campo rival y suelta cuando el anillo se cierre. Un toque sin arrastrar es finta. Un saque soltado en el momento exacto es un <u>supersaque</u>. Si no tocas, el balón cae y pierdes el punto.</span></li>
-        <li><b>Ataque fuerte y extra fuerte</b><span>Hay que soltar el remate en el momento exacto. Con la recepción (tras saque) o la defensa (tras ataque) perfecta, <u>o</u> con la colocación perfecta, es un <u>ataque fuerte</u>. Con <u>las dos</u> perfectas, <u>extra fuerte</u>. Al colocar, anillo <u>verde</u> es perfecta. El rival cumple la misma regla.</span></li>
-        <li><b>Bloqueo</b><span>Cuando el rival coloca, toca en tu pista la zona que quieres tapar (o su botón) y después <u>desliza hacia arriba para saltar</u>, justo cuando el anillo se cierre sobre el balón. Con el salto clavado las opciones de bloqueo suben mucho; a destiempo, el balón pasa; si no saltas, no hay bloqueo. <u>Línea</u>: el exterior se pega a la varilla. <u>Diagonal</u>: deja hueco en la línea. Cuántos suben es automático. Al atacar, evita la zona que tapan ellos.</span></li>
-        <li><b>Si te bloquean</b><span>La bola cae en tu campo y aparece un círculo naranja: tienes <u>un solo toque</u> para salvarla cuando el anillo encaje.</span></li>
+        <li><b>Saque y remate</b><span>Arrastra hacia la zona del campo rival para apuntar, sin levantar el dedo. Un aro se cierra encima de tu dedo; cuando salta el <u>destello verde</u>, suelta: el golpe es perfecto y va justo donde marca la línea. Un toque sin arrastrar es finta: sorprende de vez en cuando, pero si la repites te la leen. Un saque soltado en verde es un <u>supersaque</u>. Si no tocas, el balón cae y pierdes el punto.</span></li>
+        <li><b>Ataque fuerte y extra fuerte</b><span>Hay que soltar el remate en verde. Con la recepción (tras saque) o la defensa (tras ataque) perfecta, <u>o</u> con la colocación perfecta, es un <u>ataque fuerte</u>. Con <u>las dos</u> perfectas, <u>extra fuerte</u>. Al colocar, anillo <u>verde</u> es perfecta. El rival cumple la misma regla.</span></li>
+        <li><b>Bloqueo</b><span>Cuando el rival coloca, toca en tu pista la zona que quieres tapar (o su botón) y después <u>desliza hacia arriba para saltar</u>, justo cuando el anillo se cierre sobre el balón. Con el salto clavado las opciones de bloqueo suben mucho; a destiempo, el balón pasa; si no saltas, no hay bloqueo. <u>Línea</u>: el exterior se pega a la varilla. <u>Diagonal</u>: deja hueco en la línea. Cuántos suben es automático. Al atacar, evita la <u>zona roja</u>: es la que tapan y casi siempre te la devuelven. Si repites el mismo lado, van a por él.</span></li>
+        <li><b>Si te bloquean</b><span>A veces la bola cae a plomo y es punto suyo. Si se queda a tiro, aparece un círculo naranja: tienes <u>un solo toque</u> para salvarla cuando el anillo encaje. Si venías de rematar contra la zona roja, hay menos margen.</span></li>
         <li><b>Mentalidad</b><span>Cada jugador que suma <u>3 acciones buenas</u> (perfectas o puntos suyos) gana <u>+1</u> en todas sus estadísticas y un aura dorada. <u>Fallar un balón</u> (saque o remate a la red o fuera, no levantar una recepción o una defensa, quedarse sin golpear) la baja siempre: quien tenía el +1 lo pierde y quien estaba normal se queda en <u>−1</u>, con aura morada. Se apaga <u>dos puntos después</u> de ganarlo.</span></li>
       </ol>
       <h3>Premios</h3>
@@ -11153,6 +11203,81 @@ const Walkout = (() => {
       (M.phase === 'set' && M.set && M.set.team === 0 && !M.set.choice) ||
       (M.phase === 'attack' && atk && atk.team === 0 && atk.blockers.length) || blocking() || (M.aim && !M.aim.done));
   }
+  // Trayectoria: cinta que se afina hacia la diana, con chispas que la recorren; en verde brilla
+  function drawPath(bx, by, tx, ty, lift, col, hot, time) {
+    const cx = (bx + tx) / 2, cy = Math.min(by, ty) - lift, N = 22;
+    const at = (k) => { const v = 1 - k; return [v * v * bx + 2 * v * k * cx + k * k * tx, v * v * by + 2 * v * k * cy + k * k * ty]; };
+    const pts = [];
+    for (let i = 0; i <= N; i++) pts.push(at(i / N));
+    const side = pts.map((p, i) => {
+      const a = pts[Math.max(0, i - 1)], c = pts[Math.min(N, i + 1)], len = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+      return [-(c[1] - a[1]) / len, (c[0] - a[0]) / len];
+    });
+    const ribbon = (w0, w1, fill) => {
+      const half = (i) => (w0 + ((w1 - w0) * i) / N) / 2;
+      ug.beginPath();
+      for (let i = 0; i <= N; i++) ug.lineTo(pts[i][0] + side[i][0] * half(i), pts[i][1] + side[i][1] * half(i));
+      for (let i = N; i >= 0; i--) ug.lineTo(pts[i][0] - side[i][0] * half(i), pts[i][1] - side[i][1] * half(i));
+      ug.closePath(); ug.fillStyle = fill; ug.fill();
+    };
+    if (hot) { ribbon(26, 12, 'rgba(80,255,150,.18)'); ribbon(18, 8, 'rgba(80,255,150,.34)'); }
+    ribbon(hot ? 12 : 9, hot ? 6 : 4, 'rgba(20,10,34,.85)');
+    ribbon(hot ? 8 : 5.5, hot ? 3.5 : 2, hot ? '#4dff8c' : col);
+    ribbon(hot ? 3 : 1.6, hot ? 1.2 : 0.6, hot ? '#f2fff6' : 'rgba(255,255,255,.75)');
+    for (let i = 0; i < 4; i++) {
+      const k = (time * 1.7 + i / 4) % 1, [x, y] = at(k), r = (hot ? 6 : 4) * (1 - k * 0.5);
+      star(x, y, r, r, 0.28, '#ffffff');
+    }
+  }
+  // Diana en el suelo: doble aro con cuatro marcas, que late cuando toca soltar
+  function drawTarget(x, y, col, hot, time) {
+    const s = hot ? 1.18 + 0.1 * Math.sin(time * 30) : 1;
+    const ring = (rx, w, c) => { ug.beginPath(); ug.ellipse(x, y, rx * s, rx * 0.46 * s, 0, 0, 6.2832); ug.lineWidth = w; ug.strokeStyle = c; ug.stroke(); };
+    ring(18, 5.5, 'rgba(20,10,34,.85)'); ring(18, 3, col); ring(9, 1.5, col);
+    ug.beginPath();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ug.moveTo(x + dx * 20 * s, y + dy * 9 * s); ug.lineTo(x + dx * 27 * s, y + dy * 13 * s); }
+    ug.lineWidth = 2.5; ug.strokeStyle = col; ug.stroke();
+    ug.beginPath(); ug.arc(x, y, 3, 0, 6.2832); ug.fillStyle = col; ug.fill();
+  }
+  // Estrella de cuatro puntas («waist» es lo fina que es la cintura)
+  function star(x, y, rx, ry, waist, fill, turn = 0) {
+    ug.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = turn - 1.5708 + i * 0.7854, tip = i % 2 === 0, r = tip ? 1 : waist;
+      ug.lineTo(x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r);
+    }
+    ug.closePath(); ug.fillStyle = fill; ug.fill();
+  }
+  // Primero un aro que se cierra encima del dedo, para verlo venir; en el momento justo, el destello
+  let cueAt = 0;
+  function drawCue(px, py, hot, wait) {
+    const x = Math.max(62, Math.min(cssW - 62, px)), y = Math.max(150, py - 78);
+    if (!hot) {
+      cueAt = 0;
+      if (wait <= 0) return; // ya ha pasado
+      const near = 1 - Math.min(1, wait / 0.8);
+      ug.beginPath(); ug.arc(x, y, 15 + Math.min(1, wait) * 62, 0, 6.2832);
+      ug.lineWidth = 2 + near * 2; ug.strokeStyle = `rgba(255,255,255,${0.35 + near * 0.6})`; ug.stroke();
+      star(x, y, 9 + near * 5, 11 + near * 6, 0.25, `rgba(255,222,130,${0.55 + near * 0.45})`);
+      return;
+    }
+    if (!cueAt) cueAt = performance.now();
+    const age = (performance.now() - cueAt) / 1000;
+    const pop = age < 0.06 ? 0.5 + age * 13 : Math.max(1, 1.28 - (age - 0.06) * 3);
+    const glow = ug.createRadialGradient(x, y, 0, x, y, 70 * pop);
+    glow.addColorStop(0, 'rgba(255,255,255,.95)'); glow.addColorStop(0.35, 'rgba(110,255,160,.65)'); glow.addColorStop(1, 'rgba(80,255,150,0)');
+    ug.fillStyle = glow; ug.beginPath(); ug.arc(x, y, 70 * pop, 0, 6.2832); ug.fill();
+    const wave = Math.min(1, age / 0.22);
+    if (wave < 1) { ug.beginPath(); ug.arc(x, y, 24 + wave * 62, 0, 6.2832); ug.lineWidth = 6 * (1 - wave) + 1; ug.strokeStyle = `rgba(255,255,255,${1 - wave})`; ug.stroke(); }
+    const turn = age * 1.6;
+    star(x, y, 34 * pop, 34 * pop, 0.16, '#b8ffd0', turn + 0.7854);
+    star(x, y, 54 * pop, 62 * pop, 0.13, '#140a22');
+    star(x, y, 50 * pop, 58 * pop, 0.12, '#ffffff');
+    ug.beginPath(); ug.arc(x, y, 9 * pop, 0, 6.2832); ug.fillStyle = '#ffffff'; ug.fill();
+    ug.font = '700 24px "SB Num", "Pixelify Sans", monospace'; ug.textAlign = 'center'; ug.lineJoin = 'round';
+    ug.lineWidth = 6; ug.strokeStyle = '#140a22'; ug.strokeText('¡SUELTA!', x, y - 62);
+    ug.fillStyle = '#7dffab'; ug.fillText('¡SUELTA!', x, y - 62);
+  }
   function drawUI() {
     // Sin nada que señalar, la capa entera se apaga
     if (!uiNeeded()) {
@@ -11206,12 +11331,14 @@ const Walkout = (() => {
       circle(bx, by, 16 + Math.min(1.5, Math.max(0, left)) * 48); ug.lineWidth = hot ? 4.5 : good ? 3.5 : 2; ug.strokeStyle = hot ? '#7ee08a' : good ? '#ffd166' : '#bff2ff'; ug.stroke();
     }
     const atk = M.atk;
+    let tag = null;
     if (M.phase === 'attack' && atk && atk.team === 0 && atk.blockers.length) {
       const k = Math.sign(atk.block.ax) || 1;
       const label = atk.block.wing ? (atk.block.side === k ? 'Tapan la línea' : 'Tapan la diagonal') : atk.block.side < 0 ? 'Tapan la izquierda' : 'Tapan la derecha';
       const q = Cam.proj(atk.block.ax * 0.7, 0, 3.9), x = Math.max(70, Math.min(cssW - 70, q.x * u2c)), y = q.y * u2c;
       ug.font = '600 13px "SB Num", "Pixelify Sans", monospace'; ug.textAlign = 'center';
       ug.lineWidth = 4; ug.strokeStyle = '#140a22'; ug.strokeText(label, x, y); ug.fillStyle = '#ff9d8f'; ug.fillText(label, x, y);
+      tag = { x, y };
     }
     if (blocking()) {
       for (const z of M.blockZones() || []) {
@@ -11241,7 +11368,7 @@ const Walkout = (() => {
       const b = Cam.proj(M.ball.x, M.ball.y, M.ball.z);
       const bx = b.x * u2c, by = b.y * u2c;
       const left = Math.max(0, (A.tc - M.t) / M.scale);
-      const hot = Math.abs((M.t - A.tc) / M.scale) < 0.065 * A.win;
+      const hot = !A.released && M.sweet(); // verde = si sueltas ahora, sale perfecto
       circle(bx, by, 15); ug.lineWidth = 2.5; ug.strokeStyle = hot ? '#7ee08a' : '#ffd166'; ug.stroke();
       if (!A.released) { circle(bx, by, 15 + Math.min(1.4, left) * 52); ug.lineWidth = hot ? 4 : 2.5; ug.strokeStyle = hot ? '#7ee08a' : '#ffffff'; ug.stroke(); }
       if (A.kind === 'attack' && !A.released && M.atk) {
@@ -11251,21 +11378,27 @@ const Walkout = (() => {
         ug.lineWidth = 4; ug.strokeStyle = '#140a22'; ug.strokeText(txt, tx0, by + 34); ug.fillStyle = ['#c3b6d8', '#ffc56a', '#ffe45e'][tier]; ug.fillText(txt, tx0, by + 34);
       }
       let aim = A.released ? A.aim : null;
-      if (!aim && ptr && ptr.aimObj === A) aim = aimFrom(ptr.x - ptr.aimAt.x, ptr.y - ptr.aimAt.y);
+      const held = !A.released && ptr && ptr.aimObj === A;
+      if (!aim && held) aim = aimFrom(ptr.x - ptr.aimAt.x, ptr.y - ptr.aimAt.y);
       if (aim) {
         const t = Cam.proj(aim.x, aim.d, 0), tx = t.x * u2c, ty = t.y * u2c;
         const out = Math.abs(aim.x) > 4.5 || aim.d > 9;
-        const col = out ? '#ff5d6c' : '#ffd166';
-        ug.setLineDash([6, 6]); ug.lineWidth = 2; ug.strokeStyle = col;
-        ug.beginPath(); ug.moveTo(bx, by); ug.quadraticCurveTo((bx + tx) / 2, Math.min(by, ty) - (aim.tip ? 70 : 24), tx, ty); ug.stroke();
-        ug.setLineDash([]);
-        ug.beginPath(); ug.ellipse(tx, ty, 17, 8, 0, 0, 6.2832); ug.lineWidth = 3; ug.stroke();
-        ug.fillStyle = col; circle(tx, ty, 3); ug.fill();
-        if (out || aim.tip) {
+        // La diana avisa si estás mandando el balón a las manos del bloqueo
+        const wall = !out && !aim.tip && A.kind === 'attack' && M.blocked(aim.x, aim.d);
+        const col = out ? '#ff5d6c' : wall ? '#ff2d6f' : '#ffd166';
+        drawPath(bx, by, tx, ty, aim.tip ? 70 : 24, col, hot, M.real);
+        drawTarget(tx, ty, hot && !out && !wall ? '#6dffa0' : col, hot, M.real);
+        if (out || wall || aim.tip) {
           ug.font = '600 13px "SB Num", "Pixelify Sans", monospace'; ug.textAlign = 'center';
-          ug.lineWidth = 4; ug.strokeStyle = '#140a22'; ug.strokeText(out ? 'Fuera' : 'Finta', tx, ty - 14); ug.fillText(out ? 'Fuera' : 'Finta', tx, ty - 14);
+          // si pisa el rótulo de lo que tapan, va por debajo de la diana
+          const ly = tag && Math.abs(tx - tag.x) < 100 && Math.abs(ty - 16 - tag.y) < 22 ? ty + 30 : ty - 16;
+          ug.lineWidth = 4; ug.strokeStyle = '#140a22'; ug.strokeText(out ? 'Fuera' : wall ? 'Al bloqueo' : 'Finta', tx, ly);
+          ug.fillStyle = col; ug.fillText(out ? 'Fuera' : wall ? 'Al bloqueo' : 'Finta', tx, ly);
         }
       }
+      // El aviso de soltar va justo encima del dedo, que es donde estás mirando
+      if (held) drawCue(ptr.x, ptr.y, hot, M.sweetIn());
+      else cueAt = 0;
     }
     if (M.drill) Tutorial.ghost(ug, { cssW, cssH, s, u2c, dragging: uiAim() });
   }
