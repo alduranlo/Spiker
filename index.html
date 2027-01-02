@@ -2476,7 +2476,7 @@ function createMatch(cfg) {
     wing: 1.55, mid: 1.35, blockCae: 0.3, // antes 2,1 · 1,8 (y 0,5)
   };
   // Ajustes de dificultad del tramo final
-  const K = { rblk: 0.26, def: 0.13, supDig: 0.1, lead: [0.17, 0.14], tail: [0.17, 0.15], bite: 1, tool: 0.35, tw: [0.092, 0.052], utw: 0.73, dig: [0.66, 0.25], rset: 0.46, rsetX: 0.12, rfull: 0.76, punch: 8, hit: 0, floor: 0.28, ew: 0.87, ...cfg.tune };
+  const K = { rblk: 0.26, def: 0.13, supDig: 0.1, lead: [0.085, 0.07], tail: [0.085, 0.075], bite: 1, tool: 0.35, tw: [0.092, 0.052], utw: 0.73, dig: [0.66, 0.25], rset: 0.46, rsetX: 0.12, rfull: 0.76, punch: 8, hit: 0, floor: 0.28, ew: 0.87, ...cfg.tune };
 
   const M = {
     drill: !!cfg.drill,
@@ -2711,12 +2711,12 @@ function createMatch(cfg) {
     if (A.kind === 'serve') doServe(A); else doAttack(A);
   }
   // Margen del golpe perfecto, en segundos reales antes y después del contacto: es justo lo que se ve en verde.
-  // Dura unos 0,3 s: más de lo que se tarda en reaccionar al destello y levantar el dedo
+  // Dura unos 0,17 s (0,15 al final): la barra se ve venir, así que hay que anticiparse, no reaccionar
   const lead = () => lerp(K.lead[0], K.lead[1]), tail = () => lerp(K.tail[0], K.tail[1]);
   const since = (A) => (M.t - A.tc) / M.scale;
   M.sweet = () => { const A = M.aim; if (!A || A.done) return false; const e = since(A) / A.win; return e >= -lead() && e <= tail(); };
-  // Segundos que faltan para que se ponga verde
-  M.sweetIn = () => (M.aim ? -since(M.aim) - lead() * M.aim.win : 0);
+  // Para la barra de golpeo: por dónde va (segundos reales respecto al contacto) y dónde caen el verde y el amarillo
+  M.gauge = () => { const A = M.aim; return A ? { e: since(A), from: -lead() * A.win, to: tail() * A.win, good: 0.23 * A.win } : null; };
   function timing(A) {
     if (!A || !A.released) return 'miss';
     const e = A.err / A.win;
@@ -7705,7 +7705,7 @@ const Tutorial = (() => {
     ], outro: ['bien', '¡Qué muñecas! Un truco: si decides <b>justo al cerrarse el anillo</b>, la colocación es perfecta y el remate sale más fuerte.'] },
     { title: 'Remate', goal: 2, slow: 1.6, intro: [
       ['explica', 'Lección tres: <b>la jugada entera</b>. Recibe, coloca y remata. ¿Ves esas botellas en las esquinas?'],
-      ['pita', 'Para rematar, <b>arrastra hacia la botella sin levantar el dedo</b> y <b>suelta cuando veas el destello verde sobre tu dedo</b>. ¡Quiero dos esquinas al suelo!'],
+      ['pita', 'Para rematar, <b>vuelve a tocar y arrastra hacia la botella</b> y <b>suelta cuando la barra de tu dedo llegue al verde</b>. ¡Quiero dos esquinas al suelo!'],
     ], outro: ['bien', '¡Vaya puntería! Las botellas las recoges tú luego. Queda lo más importante delante de la red.'] },
     { title: 'Bloqueo', goal: 3, slow: 1.35, intro: [
       ['explica', 'Lección cuatro: <b>el bloqueo</b>. Mi ayudante remata desde tu derecha y el lanzabalones le coloca.'],
@@ -7866,7 +7866,7 @@ const Tutorial = (() => {
         react('bien', set === '#' ? '¡Colocación perfecta!' : '¡Eso es!', 'good', 1.8);
         return result(true);
       }
-      if (q === 'miss') { react('pita', '¡Hay que golpear! Arrastra y levanta el dedo cuando veas el destello.', 'bad', 3.2); return result(false); }
+      if (q === 'miss') { react('pita', '¡Hay que golpear! Arrastra y levanta el dedo con la barra en verde.', 'bad', 3.2); return result(false); }
       const c = hit(x, y);
       if (c) { react('bien', ['¡Toma botellazo!', '¡Pleno! A recoger se ha dicho.'][score % 2], 'good'); return result(true); }
       const out = Math.abs(x) > 4.5 || Math.abs(y) > 9;
@@ -8097,7 +8097,7 @@ const Tutorial = (() => {
     const S = M.set;
     if (M.phase === 'receive') return M.mini && !M.mini.grade ? 'Toca el círculo cuando el anillo encaje' : '';
     if (M.phase === 'set' && S && !S.choice) return D.want ? { izq: 'Desliza ← · a la punta', cen: 'Dos toques · al central', pipe: 'Desliza ↑ · pipe', der: 'Desliza → · al opuesto' }[D.want] : 'Coloca: ← punta · ↑ pipe · dos toques central · → opuesto';
-    if (M.phase === 'attack' && M.aim && !M.aim.released) return 'Apunta a las botellas y suelta con el destello';
+    if (M.phase === 'attack' && M.aim && !M.aim.released) return 'Apunta a las botellas y suelta en el verde';
     if (M.phase === 'attack' && M.atk && M.atk.team === 1 && !M.atk.block.locked) return M.atk.block.side ? 'Desliza ↑ para saltar cuando esté verde' : 'Toca línea o diagonal en tu pista';
     return '';
   }
@@ -9470,7 +9470,7 @@ const UI = (() => {
       <ol class="how">
         <li><b>Recepción y defensa</b><span><u>Recepción</u> es el primer toque tras un saque rival; <u>defensa</u>, tras un ataque. En las dos aparece un círculo que se mueve. Tócalo en el centro justo cuando el anillo blanco encaje. Si sale <u>aviso rojo</u> es un ataque extra fuerte o un supersaque rival: el anillo acelera y hay mucho menos margen.</span></li>
         <li><b>Colocación</b><span>Desliza <u>izquierda</u> (punta), <u>derecha</u> (opuesto) o <u>arriba</u> (pipe). <u>Dos toques</u> para el central. Si decides justo al cerrarse el anillo, la colocación es perfecta. Si no haces ningún gesto, el balón cae y es punto del rival.</span></li>
-        <li><b>Saque y remate</b><span>Arrastra hacia la zona del campo rival para apuntar, sin levantar el dedo. Un aro se cierra encima de tu dedo; cuando salta el <u>destello verde</u>, suelta: el golpe es perfecto y va justo donde marca la línea. Un toque sin arrastrar es finta: sorprende de vez en cuando, pero si la repites te la leen. Un saque soltado en verde es un <u>supersaque</u>. Si no tocas, el balón cae y pierdes el punto.</span></li>
+        <li><b>Saque y remate</b><span>Tras colocar, levanta el dedo. Vuelve a apoyarlo y arrastra hacia la zona del campo rival para apuntar, sin soltar. Alrededor de tu dedo se carga una barra en semicírculo; si sueltas en la <u>zona verde</u>, el golpe es perfecto y va justo donde marca la línea. Un toque sin arrastrar es finta: sorprende de vez en cuando, pero si la repites te la leen. Un saque soltado en verde es un <u>supersaque</u>. Si no tocas, el balón cae y pierdes el punto.</span></li>
         <li><b>Ataque fuerte y extra fuerte</b><span>Hay que soltar el remate en verde. Con la recepción (tras saque) o la defensa (tras ataque) perfecta, <u>o</u> con la colocación perfecta, es un <u>ataque fuerte</u>. Con <u>las dos</u> perfectas, <u>extra fuerte</u>. Al colocar, anillo <u>verde</u> es perfecta. El rival cumple la misma regla.</span></li>
         <li><b>Bloqueo</b><span>Cuando el rival coloca, toca en tu pista la zona que quieres tapar (o su botón) y después <u>desliza hacia arriba para saltar</u>, justo cuando el anillo se cierre sobre el balón. Con el salto clavado las opciones de bloqueo suben mucho; a destiempo, el balón pasa; si no saltas, no hay bloqueo. <u>Línea</u>: el exterior se pega a la varilla. <u>Diagonal</u>: deja hueco en la línea. Cuántos suben es automático. Al atacar, evita la <u>zona roja</u>: es la que tapan y casi siempre te la devuelven. Si repites el mismo lado, van a por él.</span></li>
         <li><b>Si te bloquean</b><span>A veces la bola cae a plomo y es punto suyo. Si se queda a tiro, aparece un círculo naranja: tienes <u>un solo toque</u> para salvarla cuando el anillo encaje. Si venías de rematar contra la zona roja, hay menos margen.</span></li>
@@ -11172,10 +11172,11 @@ const Walkout = (() => {
     const dx = ptr.x - ptr.x0, dy = ptr.y - ptr.y0;
     if (match.phase === 'set' && !ptr.used && Math.hypot(dx, dy) > 42) {
       const d = swipeDir(dx, dy);
-      if (d) { match.choose(d); ptr.used = true; }
+      // el dedo que ha colocado queda gastado: para rematar hay que levantarlo y volver a tocar
+      if (d) { if (match.set && !match.set.choice) ptr.spent = true; match.choose(d); ptr.used = true; }
     }
-    // Si el dedo ya estaba apoyado cuando empieza el ataque, apunta desde aquí
-    if (match.aim && !match.aim.released && ptr.aimObj !== match.aim) { ptr.aimAt = { x: ptr.x, y: ptr.y }; ptr.aimObj = match.aim; }
+    // Si el dedo ya estaba apoyado cuando empieza el ataque, apunta desde aquí (salvo que sea el de colocar)
+    if (!ptr.spent && match.aim && !match.aim.released && ptr.aimObj !== match.aim) { ptr.aimAt = { x: ptr.x, y: ptr.y }; ptr.aimObj = match.aim; }
   });
   const up = (e) => {
     if (!ptr || e.pointerId !== ptr.id) return;
@@ -11188,7 +11189,10 @@ const Walkout = (() => {
     if (match.phase === 'set' && !p.used) {
       if (dist < 22) lastTap = { t: performance.now(), x: p.x, y: p.y };
       else { const d = swipeDir(dx, dy); if (d) match.choose(d); }
-    } else if (match.aim && p.aimObj === match.aim) match.release(aimFrom(p.x - p.aimAt.x, p.y - p.aimAt.y));
+    } else if (match.aim && p.aimObj === match.aim) {
+      const gz = match.gauge();
+      if (match.release(aimFrom(p.x - p.aimAt.x, p.y - p.aimAt.y))) shot = { ...gz, x: p.x, y: p.y, at: performance.now(), match };
+    }
   };
   stage.addEventListener('pointerup', up);
   stage.addEventListener('pointercancel', up);
@@ -11201,7 +11205,8 @@ const Walkout = (() => {
     const M = match, m = M.mini, atk = M.atk;
     return !!((m && (M.phase === 'receive' || (m.tap && M.real - m.tap.real < 0.55))) ||
       (M.phase === 'set' && M.set && M.set.team === 0 && !M.set.choice) ||
-      (M.phase === 'attack' && atk && atk.team === 0 && atk.blockers.length) || blocking() || (M.aim && !M.aim.done));
+      (M.phase === 'attack' && atk && atk.team === 0 && atk.blockers.length) || blocking() || (M.aim && !M.aim.done) ||
+      (shot && performance.now() - shot.at < 600));
   }
   // Trayectoria: cinta que se afina hacia la diana, con chispas que la recorren; en verde brilla
   function drawPath(bx, by, tx, ty, lift, col, hot, time) {
@@ -11248,35 +11253,49 @@ const Walkout = (() => {
     }
     ug.closePath(); ug.fillStyle = fill; ug.fill();
   }
-  // Primero un aro que se cierra encima del dedo, para verlo venir; en el momento justo, el destello
-  let cueAt = 0;
-  function drawCue(px, py, hot, wait) {
-    const x = Math.max(62, Math.min(cssW - 62, px)), y = Math.max(150, py - 78);
-    if (!hot) {
-      cueAt = 0;
-      if (wait <= 0) return; // ya ha pasado
-      const near = 1 - Math.min(1, wait / 0.8);
-      ug.beginPath(); ug.arc(x, y, 15 + Math.min(1, wait) * 62, 0, 6.2832);
-      ug.lineWidth = 2 + near * 2; ug.strokeStyle = `rgba(255,255,255,${0.35 + near * 0.6})`; ug.stroke();
-      star(x, y, 9 + near * 5, 11 + near * 6, 0.25, `rgba(255,222,130,${0.55 + near * 0.45})`);
-      return;
+  // Barra de golpeo en semicírculo, como en los juegos de tenis: rodea el dedo, se carga de izquierda
+  // a derecha y hay que soltar en la zona verde
+  const G0 = -0.9, G1 = 0.36; // segundos respecto al contacto que caben en la barra
+  let hotAt = 0, shot = null; // shot: dónde soltaste, para enseñarlo un instante
+  function drawGauge(px, py, gz, age = -1) {
+    const done = age >= 0, R = 48;
+    const x = Math.max(R + 14, Math.min(cssW - R - 14, px)), y = Math.max(150, py - 26);
+    const pos = (e) => Math.max(0, Math.min(1, (e - G0) / (G1 - G0)));
+    const ang = (k) => Math.PI * (1 + k);
+    const arc = (k0, k1, w, col) => { ug.beginPath(); ug.arc(x, y, R, ang(k0), ang(k1)); ug.lineWidth = w; ug.strokeStyle = col; ug.stroke(); };
+    const at = (k, r = R) => [x + Math.cos(ang(k)) * r, y + Math.sin(ang(k)) * r];
+    const a = pos(gz.from), b = pos(gz.to), g0 = pos(-gz.good), g1 = pos(gz.good), k = pos(gz.e);
+    const green = gz.e >= gz.from && gz.e <= gz.to, hot = !done && green;
+    ug.save(); ug.lineCap = 'butt';
+    if (done) ug.globalAlpha = Math.max(0, Math.min(1, (0.55 - age) / 0.2));
+    if (hot || (done && green)) { arc(a - 0.02, b + 0.02, 32, 'rgba(80,255,150,.22)'); arc(a - 0.01, b + 0.01, 23, 'rgba(80,255,150,.4)'); }
+    arc(0, 1, 19, '#140a22');
+    arc(0.01, 0.99, 13, '#3b2b58');
+    arc(g0, g1, 13, '#8d6a1c');
+    arc(a, b, hot ? 16 : 13, '#1f9a52');
+    // la carga toma el color de la zona por la que pasa
+    const load = (k0, k1, col) => { if (k > k0) arc(k0, Math.min(k, k1), 8, col); };
+    load(0, g0, '#cfc4ee'); load(g0, a, '#ffd166'); load(a, b, '#5dff9a'); load(b, g1, '#ffd166'); load(g1, 1, '#ff5d6c');
+    ug.beginPath();
+    for (const m of [a, b]) { ug.moveTo(...at(m, R - 10)); ug.lineTo(...at(m, R + 10)); }
+    ug.lineWidth = 2.5; ug.strokeStyle = '#eafff2'; ug.stroke();
+    const [hx, hy] = at(k);
+    if (hot) {
+      // destello al entrar en el verde
+      if (!hotAt) hotAt = performance.now();
+      const t = (performance.now() - hotAt) / 1000, wave = Math.min(1, t / 0.2);
+      if (wave < 1) { ug.beginPath(); ug.arc(hx, hy, 10 + wave * 28, 0, 6.2832); ug.lineWidth = 4 * (1 - wave) + 1; ug.strokeStyle = `rgba(255,255,255,${1 - wave})`; ug.stroke(); }
+      star(hx, hy, 22, 25, 0.14, '#ffffff', t * 2);
+    } else if (!done) hotAt = 0;
+    ug.beginPath(); ug.arc(hx, hy, hot ? 8.5 : 6.5, 0, 6.2832); ug.fillStyle = '#ffffff'; ug.fill(); ug.lineWidth = 3; ug.strokeStyle = '#140a22'; ug.stroke();
+    // al soltar fuera del verde, dice por qué
+    const word = hot ? '¡SUELTA!' : done && !green ? (gz.e < gz.from ? 'Pronto' : 'Tarde') : '';
+    if (word) {
+      ug.font = `700 ${hot ? 19 : 15}px "SB Num", "Pixelify Sans", monospace`; ug.textAlign = 'center'; ug.lineJoin = 'round';
+      ug.lineWidth = 5; ug.strokeStyle = '#140a22'; ug.strokeText(word, x, y - R - 17);
+      ug.fillStyle = hot ? '#7dffab' : gz.e < gz.from ? '#ffd166' : '#ff8a95'; ug.fillText(word, x, y - R - 17);
     }
-    if (!cueAt) cueAt = performance.now();
-    const age = (performance.now() - cueAt) / 1000;
-    const pop = age < 0.06 ? 0.5 + age * 13 : Math.max(1, 1.28 - (age - 0.06) * 3);
-    const glow = ug.createRadialGradient(x, y, 0, x, y, 70 * pop);
-    glow.addColorStop(0, 'rgba(255,255,255,.95)'); glow.addColorStop(0.35, 'rgba(110,255,160,.65)'); glow.addColorStop(1, 'rgba(80,255,150,0)');
-    ug.fillStyle = glow; ug.beginPath(); ug.arc(x, y, 70 * pop, 0, 6.2832); ug.fill();
-    const wave = Math.min(1, age / 0.22);
-    if (wave < 1) { ug.beginPath(); ug.arc(x, y, 24 + wave * 62, 0, 6.2832); ug.lineWidth = 6 * (1 - wave) + 1; ug.strokeStyle = `rgba(255,255,255,${1 - wave})`; ug.stroke(); }
-    const turn = age * 1.6;
-    star(x, y, 34 * pop, 34 * pop, 0.16, '#b8ffd0', turn + 0.7854);
-    star(x, y, 54 * pop, 62 * pop, 0.13, '#140a22');
-    star(x, y, 50 * pop, 58 * pop, 0.12, '#ffffff');
-    ug.beginPath(); ug.arc(x, y, 9 * pop, 0, 6.2832); ug.fillStyle = '#ffffff'; ug.fill();
-    ug.font = '700 24px "SB Num", "Pixelify Sans", monospace'; ug.textAlign = 'center'; ug.lineJoin = 'round';
-    ug.lineWidth = 6; ug.strokeStyle = '#140a22'; ug.strokeText('¡SUELTA!', x, y - 62);
-    ug.fillStyle = '#7dffab'; ug.fillText('¡SUELTA!', x, y - 62);
+    ug.restore();
   }
   function drawUI() {
     // Sin nada que señalar, la capa entera se apaga
@@ -11367,10 +11386,9 @@ const Walkout = (() => {
     if (A && !A.done) {
       const b = Cam.proj(M.ball.x, M.ball.y, M.ball.z);
       const bx = b.x * u2c, by = b.y * u2c;
-      const left = Math.max(0, (A.tc - M.t) / M.scale);
       const hot = !A.released && M.sweet(); // verde = si sueltas ahora, sale perfecto
-      circle(bx, by, 15); ug.lineWidth = 2.5; ug.strokeStyle = hot ? '#7ee08a' : '#ffd166'; ug.stroke();
-      if (!A.released) { circle(bx, by, 15 + Math.min(1.4, left) * 52); ug.lineWidth = hot ? 4 : 2.5; ug.strokeStyle = hot ? '#7ee08a' : '#ffffff'; ug.stroke(); }
+      // Un dedo que ya estaba apoyado y quieto también cuenta, menos el que acaba de colocar
+      if (!A.released && ptr && !ptr.spent && ptr.aimObj !== A) { ptr.aimAt = { x: ptr.x, y: ptr.y }; ptr.aimObj = A; }
       if (A.kind === 'attack' && !A.released && M.atk) {
         const tier = M.atk.tier, txt = ['ataque normal', '⚡ FUERTE', '⚡⚡ EXTRA FUERTE'][tier];
         ug.font = `700 ${[12, 14, 15][tier]}px "SB Num", "Pixelify Sans", monospace`; ug.textAlign = 'center';
@@ -11396,9 +11414,13 @@ const Walkout = (() => {
           ug.fillStyle = col; ug.fillText(out ? 'Fuera' : wall ? 'Al bloqueo' : 'Finta', tx, ly);
         }
       }
-      // El aviso de soltar va justo encima del dedo, que es donde estás mirando
-      if (held) drawCue(ptr.x, ptr.y, hot, M.sweetIn());
-      else cueAt = 0;
+      // La barra va pegada al dedo, que es donde estás mirando
+      if (held) drawGauge(ptr.x, ptr.y, M.gauge());
+    }
+    if (shot) {
+      const age = (performance.now() - shot.at) / 1000;
+      if (shot.match !== M || age > 0.55) shot = null;
+      else drawGauge(shot.x, shot.y, shot, age);
     }
     if (M.drill) Tutorial.ghost(ug, { cssW, cssH, s, u2c, dragging: uiAim() });
   }
